@@ -2,7 +2,7 @@
    Los docentes editan la hoja de Google; un administrador la publica desde panel.html y queda en Firestore.
    La hoja es privada: solo hace falta compartirla con quienes la editan. */
 (function () {
-  var HOJA = '1Z_tgsG3-QAZlJvc4650Pv5DgHG26Y5FY7lctHCXZgU0';
+  var HOJA = '1bGS-s9d_1gOa6Hy2lIRQ29eG_VitSp2Oay_TeBcx93w';
   var DURACION_MIN = 60; // si la materia no indica cuánto dura la clase
   var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   var DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
