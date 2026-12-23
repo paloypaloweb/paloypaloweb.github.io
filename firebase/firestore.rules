@@ -1,0 +1,71 @@
+rules_version = '2';
+// Palo & Palo: quién puede leer y escribir cada dato.
+// Después de cambiar este archivo hay que pegarlo en Firebase > Firestore > Reglas y publicarlo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function conGoogle() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function esAdmin() {
+      return conGoogle() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    function esSuyo(uid) {
+      return conGoogle() && request.auth.uid == uid;
+    }
+    function misCursos() {
+      return get(/databases/$(database)/documents/accesos/$(request.auth.uid)).data.cursos;
+    }
+    function texto(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function perfilValido(d) {
+      return d.keys().hasOnly(['nombre', 'apellido', 'nacimiento', 'documento', 'whatsapp', 'ciudad', 'tutor',
+                               'foto', 'solicitados', 'correo', 'creado', 'actualizado'])
+        && d.keys().hasAll(['nombre', 'apellido', 'correo', 'solicitados', 'creado', 'actualizado'])
+        && d.correo == request.auth.token.email
+        && texto(d.nombre, 80) && d.nombre.size() > 0
+        && texto(d.apellido, 80) && d.apellido.size() > 0
+        && texto(d.nacimiento, 10) && texto(d.documento, 40) && texto(d.whatsapp, 40)
+        && texto(d.ciudad, 120) && texto(d.tutor, 160)
+        && texto(d.foto, 150000)
+        && d.solicitados is list && d.solicitados.size() <= 30
+        && d.actualizado == request.time;
+    }
+
+    // Los administradores se agregan solo desde la consola de Firebase.
+    match /admins/{correo} {
+      allow get: if conGoogle() && request.auth.token.email == correo;
+    }
+
+    match /estudiantes/{uid} {
+      allow get: if esSuyo(uid) || esAdmin();
+      allow list, delete: if esAdmin();
+      allow create: if esSuyo(uid) && perfilValido(request.resource.data)
+        && request.resource.data.creado == request.time;
+      allow update: if esSuyo(uid) && perfilValido(request.resource.data)
+        && request.resource.data.creado == resource.data.creado;
+    }
+
+    match /accesos/{uid} {
+      allow get: if esSuyo(uid) || esAdmin();
+      allow list, write: if esAdmin();
+    }
+
+    match /cursos/{codigo} {
+      allow get: if esAdmin() || (conGoogle() && codigo in misCursos());
+      allow list, write: if esAdmin();
+    }
+
+    // El catálogo solo tiene nombres de cursos: lo ve cualquiera que ingrese, para poder registrarse.
+    match /general/catalogo {
+      allow get: if conGoogle();
+      allow write: if esAdmin();
+    }
+    match /general/{doc} {
+      allow get: if esAdmin() || (conGoogle() && misCursos().size() > 0);
+      allow write: if esAdmin();
+    }
+  }
+}

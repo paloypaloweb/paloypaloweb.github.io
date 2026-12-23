@@ -78,6 +78,10 @@
           if (typeof fn === 'function') n.addEventListener(a.name.slice(2), fn);
           return;
         }
+        if (one && (a.name === 'checked' || a.name === 'disabled')) {
+          if (look(one[1], scope)) n.setAttribute(a.name, ''); else n.removeAttribute(a.name);
+          return;
+        }
         n.setAttribute(a.name, a.value.replace(ANY, function (_, e) { return text(e, scope); }));
       });
       walk(n, scope);
@@ -96,13 +100,12 @@
     root.innerHTML = '';
     while (out.firstChild) root.appendChild(out.firstChild);
     var now = root.querySelectorAll('input,select,textarea');
-    if (saved.length === now.length) {
-      Array.prototype.forEach.call(now, function (el, i) {
-        var s = saved[i];
-        if (s.type !== el.type || s.type === 'file') return;
-        if (el.type === 'checkbox' || el.type === 'radio') el.checked = s.checked; else el.value = s.value;
-      });
-    }
+    Array.prototype.forEach.call(now, function (el, i) {
+      // Por id cuando lo tiene; por posición solo si la cantidad de campos no cambió
+      var s = el.id ? saved.filter(function (x) { return x.id === el.id; })[0] : saved.length === now.length ? saved[i] : null;
+      if (!s || s.type !== el.type || s.type === 'file') return;
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = s.checked; else el.value = s.value;
+    });
     if (focusId && document.getElementById(focusId)) document.getElementById(focusId).focus();
     if (first) {
       first = false;

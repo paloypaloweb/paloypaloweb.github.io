@@ -28,19 +28,21 @@ a{color:#1D3623}a:hover{color:#444}
   <header style="background: #1D3623; padding: 12px 32px">
     <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
       <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
-      <a href="index.html" style="color: #F2E9D8; font-weight: 500; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center">¿Ya tienes cuenta? Ingresar</a>
+      <button type="button" onClick="{{ salir }}" style="color: #F2E9D8; background: transparent; border: 1px solid #809D71; border-radius: 8px; padding: 0 14px; font: inherit; font-weight: 500; font-size: 15px; min-height: 44px; cursor: pointer">Salir</button>
     </div>
   </header>
   <main style="max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando tus datos…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar tus datos. Revisa tu conexión y recarga la página.</p></sc-if>
     <sc-if value="{{ formulario }}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-direction: column; gap: 8px">
         <span style="align-self: flex-start; background: #375B2B; color: #F2E9D8; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-style: italic">Bienvenida</span>
         <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em">Completa tu perfil de estudiante</h1>
-        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444">Con estos datos te enviamos los links de las clases en vivo y los materiales. Te toma menos de 3 minutos.</p>
+        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444">Con estos datos te inscribimos en tus cursos. Te toma menos de 3 minutos.</p>
       </div>
       <form onSubmit="{{ enviar }}" class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 24px">
         <section style="display: flex; flex-direction: column; gap: 16px">
-          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">01</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Foto de perfil</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Así te reconocen tus docentes y compañeros.</p></div></div>
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">01</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Foto de perfil</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Opcional. Así te reconocen tus docentes.</p></div></div>
           <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
             <sc-if value="{{ tieneFoto }}" hint-placeholder-val="{{ false }}">
               <img src="{{ foto }}" alt="Tu foto de perfil" style="width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 3px solid #375B2B">
@@ -55,44 +57,34 @@ a{color:#1D3623}a:hover{color:#444}
               <label for="foto" class="btn" style="background: #375B2B; color: #F2E9D8; cursor: pointer; align-self: flex-start">
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
                 {{ textoBotonFoto }}</label>
-              <p style="margin: 0; font-size: 13px; color: #555">JPG o PNG. Una foto de frente, con buena luz. Se ve en tu perfil y en la lista de la clase.</p>
+              <p style="margin: 0; font-size: 13px; color: #555">JPG o PNG. Una foto de frente, con buena luz. Solo la ven tú y el equipo de Palo &amp; Palo.</p>
             </div>
           </div>
         </section>
         
         <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
           <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">02</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Datos personales</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Como figuran en tu documento.</p></div></div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="nombre" style="font-size: 14px; font-weight: 600; color: #333">Nombre</label><input id="nombre" class="in" type="text" placeholder="Ej.: Lucas" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="apellido" style="font-size: 14px; font-weight: 600; color: #333">Apellido</label><input id="apellido" class="in" type="text" placeholder="Ej.: Gómez" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="nacimiento" style="font-size: 14px; font-weight: 600; color: #333">Fecha de nacimiento</label><input id="nacimiento" class="in" type="date" placeholder="" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="documento" style="font-size: 14px; font-weight: 600; color: #333">Documento de identidad</label><input id="documento" class="in" type="text" placeholder="Número" required></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="nombre" style="font-size: 14px; font-weight: 600; color: #333">Nombre</label><input id="nombre" class="in" value="{{ e.nombre }}" maxlength="80" type="text" placeholder="Ej.: Lucas" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="apellido" style="font-size: 14px; font-weight: 600; color: #333">Apellido</label><input id="apellido" class="in" value="{{ e.apellido }}" maxlength="80" type="text" placeholder="Ej.: Gómez" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="nacimiento" style="font-size: 14px; font-weight: 600; color: #333">Fecha de nacimiento</label><input id="nacimiento" class="in" value="{{ e.nacimiento }}" maxlength="80" type="date" placeholder="" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="documento" style="font-size: 14px; font-weight: 600; color: #333">Documento de identidad</label><input id="documento" class="in" value="{{ e.documento }}" maxlength="40" type="text" placeholder="Número" required></div></div>
         </section>
         
         <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
-          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">03</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Contacto</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">A dónde te llegan los links de cada clase.</p></div></div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="correo" style="font-size: 14px; font-weight: 600; color: #333">Correo electrónico</label><input id="correo" class="in" type="email" placeholder="tu@correo.com" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="whatsapp" style="font-size: 14px; font-weight: 600; color: #333">WhatsApp</label><input id="whatsapp" class="in" type="tel" placeholder="+54 9 ..." required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="ciudad" style="font-size: 14px; font-weight: 600; color: #333">Ciudad y país</label><input id="ciudad" class="in" type="text" placeholder="Ej.: Córdoba, Argentina" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="tutor" style="font-size: 14px; font-weight: 600; color: #333">Nombre del padre, madre o tutor <span style="font-weight: 400; color: #555">(opcional)</span></label><input id="tutor" class="in" type="text" placeholder="Si eres menor de edad"></div></div>
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">03</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Contacto</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Para avisarte sobre tus clases.</p></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="correo" style="font-size: 14px; font-weight: 600; color: #333">Correo electrónico</label><input id="correo" class="in" type="email" value="{{ correo }}" readonly aria-describedby="ayuda-correo" style="background: #EDE3D0"><span id="ayuda-correo" style="font-size: 13px; color: #555">Es el de tu cuenta de Google.</span></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="whatsapp" style="font-size: 14px; font-weight: 600; color: #333">WhatsApp</label><input id="whatsapp" class="in" value="{{ e.whatsapp }}" maxlength="40" type="tel" placeholder="+54 9 ..." required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="ciudad" style="font-size: 14px; font-weight: 600; color: #333">Ciudad y país</label><input id="ciudad" class="in" value="{{ e.ciudad }}" maxlength="120" type="text" placeholder="Ej.: Córdoba, Argentina" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="tutor" style="font-size: 14px; font-weight: 600; color: #333">Nombre del padre, madre o tutor <span style="font-weight: 400; color: #555">(opcional)</span></label><input id="tutor" class="in" value="{{ e.tutor }}" maxlength="160" type="text" placeholder="Si eres menor de edad"></div></div>
         </section>
         
         <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
-          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">04</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Materias</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Marca las materias en las que te inscribes.</p></div></div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 1]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 2]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 3]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 4]</label></div>
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">04</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Materias</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">{{ ayudaMaterias }}</p></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px"><sc-for list="{{ materias }}" as="m" hint-placeholder-count="4"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input id="{{ m.id }}" type="checkbox" checked="{{ m.marcada }}" style="width: 20px; height: 20px; accent-color: #375B2B">{{ m.nombre }}</label></sc-for></div>
         </section>
         <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
-          <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4"><input type="checkbox" required style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #375B2B; flex-shrink: 0">Acepto que Palo &amp; Palo use mis datos solo para gestionar mis clases.</label>
+          <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4"><input id="acepto" type="checkbox" checked="{{ yaRegistrado }}" required style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #375B2B; flex-shrink: 0">Acepto que Palo &amp; Palo use mis datos solo para gestionar mis clases.</label>
           <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-            <button type="submit" class="btn" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit; padding: 0 28px">Guardar y entrar</button>
+            <button type="submit" class="btn" disabled="{{ guardando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit; padding: 0 28px">{{ textoGuardar }}</button>
             <span style="font-size: 13px; color: #555">Podrás cambiar estos datos después en Mi perfil.</span>
           </div>
+          <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
         </div>
       </form>
-    </sc-if>
-    <sc-if value="{{ enviado }}" hint-placeholder-val="{{ false }}">
-      <div class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center">
-        <sc-if value="{{ tieneFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ foto }}" alt="Tu foto de perfil" style="width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid #375B2B"></sc-if>
-        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 32px">¡Listo, ya eres parte de Palo &amp; Palo!</h1>
-        <p style="margin: 0; font-size: 16px; color: #444; max-width: 480px; line-height: 1.5">Te enviamos por correo y WhatsApp el link de tu primera clase en vivo.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
-          <a class="btn" href="index.html" style="background: #1D3623; color: #F2E9D8">Ir a mis materias</a>
-          <button type="button" onClick="{{ volver }}" class="btn" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Revisar mis datos</button>
-        </div>
-      </div>
     </sc-if>
   </main>
 
@@ -106,26 +98,70 @@ a{color:#1D3623}a:hover{color:#444}
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1530}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { foto: '', enviado: false }; }
+  constructor(props) {
+    super(props);
+    this.state = { cargando: true, error: false, sesion: null, cursos: [], foto: '', guardando: false, aviso: '' };
+    if (!PYPAcceso.configurado) { PYPAcceso.irAIngresar(); return; }
+    PYPAcceso.sesion().then(s => {
+      if (!s) { PYPAcceso.irAIngresar(); return; }
+      return PYPAcceso.catalogo().then(cursos => this.setState({ sesion: s, cursos, foto: (s.perfil && s.perfil.foto) || '', cargando: false }));
+    }).catch(e => { console.error('Palo & Palo:', e.message); this.setState({ cargando: false, error: true }); });
+  }
+  // Recorta al centro y achica la foto: así pesa poco y se guarda junto con los datos
+  achicar(file) {
+    return new Promise((ok, mal) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const lado = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
+        c.width = c.height = 320;
+        c.getContext('2d').drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 320, 320);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('imagen')); };
+      img.src = url;
+    });
+  }
   renderVals() {
-    const foto = this.state.foto;
+    const t = this.state, s = t.sesion, perfil = s && s.perfil;
+    const partes = s ? s.nombreGoogle.trim().split(/\s+/) : [];
+    const pedidos = perfil ? perfil.solicitados : [];
     return {
-      foto, tieneFoto: !!foto, sinFoto: !foto,
-      textoBotonFoto: foto ? 'Cambiar foto' : 'Subir foto de perfil',
-      formulario: !this.state.enviado, enviado: this.state.enviado,
-      elegirFoto: (e) => {
-        const file = e.target.files && e.target.files[0];
+      cargando: t.cargando, error: t.error, formulario: !!s && !t.cargando, salir: PYPAcceso.salir,
+      e: perfil || { nombre: partes[0] || '', apellido: partes.slice(1).join(' ') }, correo: s ? s.correo : '',
+      materias: t.cursos.map(c => ({ nombre: c.nombre, id: 'materia-' + c.codigo, marcada: pedidos.includes(c.codigo) || t.cursos.length === 1 })),
+      ayudaMaterias: t.cursos.length ? 'Marca las materias en las que te inscribes. Se habilitan cuando confirmamos tu pago.' : 'Todavía no hay materias abiertas. Te avisaremos por WhatsApp.',
+      foto: t.foto, tieneFoto: !!t.foto, sinFoto: !t.foto,
+      textoBotonFoto: t.foto ? 'Cambiar foto' : 'Subir foto de perfil',
+      yaRegistrado: !!perfil, guardando: t.guardando, textoGuardar: t.guardando ? 'Guardando…' : 'Guardar mis datos', aviso: t.aviso,
+      elegirFoto: (ev) => {
+        const file = ev.target.files && ev.target.files[0];
         if (!file) return;
-        const r = new FileReader();
-        r.onload = () => this.setState({ foto: r.result });
-        r.readAsDataURL(file);
+        this.achicar(file).then(foto => this.setState({ foto, aviso: '' }))
+          .catch(() => this.setState({ aviso: 'No pudimos abrir esa foto. Prueba con una JPG o PNG.' }));
       },
-      enviar: (e) => { e.preventDefault(); this.setState({ enviado: true }); },
-      volver: () => this.setState({ enviado: false })
+      enviar: (ev) => {
+        ev.preventDefault();
+        if (this.state.guardando) return;
+        const campos = { foto: this.state.foto };
+        ['nombre', 'apellido', 'nacimiento', 'documento', 'whatsapp', 'ciudad', 'tutor'].forEach(k => { campos[k] = document.getElementById(k).value.trim(); });
+        campos.solicitados = t.cursos.filter(c => document.getElementById('materia-' + c.codigo).checked).map(c => c.codigo);
+        if (!campos.nombre || !campos.apellido) { this.setState({ aviso: 'Completa tu nombre y apellido.' }); return; }
+        this.setState({ guardando: true, aviso: '' });
+        PYPAcceso.guardarPerfil(s, campos)
+          .then(() => { location.href = s.cursos.length || s.admin ? 'perfil.html' : 'ingresar.html'; })
+          .catch(e => { console.error('Palo & Palo:', e.message); this.setState({ guardando: false, aviso: 'No pudimos guardar tus datos. Revisa tu conexión y vuelve a intentarlo.' }); });
+      }
     };
   }
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
 <script src="dc.js"></script>
 </body>
 </html>
