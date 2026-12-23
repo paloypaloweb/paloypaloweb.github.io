@@ -30,6 +30,7 @@ a{color:#1D3623}a:hover{color:#444}
       <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
       <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
         <a href="index.html">Ver la web de clases</a>
+        <a href="docente.html">Progreso de estudiantes</a>
         <a href="#" onClick="{{ salir }}">Salir</a>
       </nav>
     </div>
@@ -47,6 +48,30 @@ a{color:#1D3623}a:hover{color:#444}
         <a class="btn" href="{{ hoja }}" target="_blank" rel="noopener" style="border: 1px solid #375B2B">Abrir la hoja</a>
       </div>
       <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ avisoHoja }}</p>
+    </section>
+
+    <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Docentes</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #444">Cada docente entra con su cuenta de Google y ve solo a los estudiantes de sus cursos, sin sus datos personales.</p>
+      <sc-if value="{{ faltanReglas }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #E3D6B8; font-size: 15px; line-height: 1.5">Para activar el acceso docente falta publicar las reglas nuevas en Firebase.</p></sc-if>
+      <sc-if value="{{ conReglas }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ agregarDocente }}" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: end">
+        <label for="correo-docente" style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Correo de Google del docente<input id="correo-docente" class="in" type="email" required maxlength="200" autocomplete="off"></label>
+        <button type="submit" class="btn" disabled="{{ guardandoDocente }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Agregar docente</button>
+      </form>
+      <sc-for list="{{ docentes }}" as="d" hint-placeholder-count="1">
+        <div style="border-top: 1px solid #E8DFCC; padding-top: 12px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center">
+            <strong style="flex: 1 1 260px; font-size: 16px; overflow-wrap: anywhere">{{ d.correo }}</strong>
+            <button type="button" onClick="{{ d.quitar }}" disabled="{{ guardandoDocente }}" aria-label="Quitar docente: {{ d.correo }}" style="min-height: 44px; padding: 0; background: transparent; border: 0; color: #1D3623; text-decoration: underline; font: inherit; font-size: 15px; cursor: pointer">Quitar docente</button>
+          </div>
+          <sc-for list="{{ d.cursos }}" as="c" hint-placeholder-count="1">
+            <label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px"><input type="checkbox" id="{{ c.id }}" checked="{{ c.si }}" disabled="{{ guardandoDocente }}" onChange="{{ c.cambiar }}" style="width: 20px; height: 20px; accent-color: #375B2B; flex-shrink: 0">{{ c.nombre }}</label>
+          </sc-for>
+        </div>
+      </sc-for>
+      </sc-if>
+      <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ avisoDocente }}</p>
     </section>
 
     <section style="display: flex; flex-direction: column; gap: 16px">
@@ -95,7 +120,7 @@ a{color:#1D3623}a:hover{color:#444}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { cargando: true, error: false, sesion: null, lista: [], cursos: [], fecha: null, filtro: 'pendientes', ocupado: '', publicando: false, avisoHoja: '', avisoAcceso: '' };
+    this.state = { cargando: true, error: false, sesion: null, lista: [], cursos: [], fecha: null, filtro: 'pendientes', ocupado: '', publicando: false, avisoHoja: '', avisoAcceso: '', docentes: [], guardandoDocente: false, avisoDocente: '' };
     PYPAcceso.exigir().then(s => {
       if (!s.admin) { location.replace('index.html'); return; }
       this.state.sesion = s;
@@ -103,10 +128,16 @@ class Component extends DCLogic {
     }).catch(e => { console.error('Palo & Palo:', e.message); this.setState({ cargando: false, error: true }); });
   }
   cargar() {
-    return Promise.all([PYPAcceso.estudiantes(), PYPAcceso.catalogo(), PYPAcceso.ultimaPublicacion()]).then(([lista, cursos, fecha]) => {
+    return Promise.all([PYPAcceso.estudiantes(), PYPAcceso.catalogo(), PYPAcceso.ultimaPublicacion(), PYPAcceso.docentes()]).then(([lista, cursos, fecha, docentes]) => {
       lista.sort((a, b) => b.creado.toMillis() - a.creado.toMillis());
-      this.setState({ lista, cursos, fecha, cargando: false });
+      this.setState({ lista, cursos, fecha, docentes, cargando: false });
+      return PYPAcceso.actualizarListas(lista, cursos.map(c => c.codigo));
     });
+  }
+  cambiarDocente(accion, deshacer) {
+    this.setState({ guardandoDocente: true, avisoDocente: '' });
+    return accion.then(() => PYPAcceso.docentes()).then(docentes => { this.setState({ docentes, guardandoDocente: false }); return true; })
+      .catch(e => { console.error('Palo & Palo:', e.code || e.message); if (deshacer) deshacer(); this.setState({ guardandoDocente: false, avisoDocente: 'No se guardó el cambio. Revisa tu conexión y vuelve a intentarlo.' }); });
   }
   renderVals() {
     const t = this.state;
@@ -129,6 +160,24 @@ class Component extends DCLogic {
         PYP.publicarHoja().then(n => this.cargar().then(() => this.setState({ publicando: false, avisoHoja: 'Listo: ' + PYP.cuantos(n, 'curso publicado', 'cursos publicados') + '.' })))
           .catch(e => { console.error('Palo & Palo:', e.code || e.message); this.setState({ publicando: false, avisoHoja: e.code ? PYPAcceso.mensaje(e) : e.message }); });
       },
+      faltanReglas: !t.docentes, conReglas: !!t.docentes, guardandoDocente: t.guardandoDocente, avisoDocente: t.avisoDocente,
+      agregarDocente: ev => {
+        ev.preventDefault();
+        const campo = document.getElementById('correo-docente'), correo = campo.value.trim().toLowerCase();
+        if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(correo)) return this.setState({ avisoDocente: 'Revisa el correo.' });
+        if (t.docentes.some(d => d.correo === correo)) return this.setState({ avisoDocente: 'Ese correo ya está en la lista.' });
+        // Con un solo curso publicado se asigna directo
+        this.cambiarDocente(PYPAcceso.guardarDocente(correo, t.cursos.length === 1 ? [t.cursos[0].codigo] : []))
+          .then(ok => { if (ok) document.getElementById('correo-docente').value = ''; });
+      },
+      docentes: (t.docentes || []).map((d, i) => ({
+        correo: d.correo, quitar: () => this.cambiarDocente(PYPAcceso.quitarDocente(d.correo)),
+        cursos: t.cursos.map(c => {
+          const si = d.cursos.includes(c.codigo);
+          return { id: 'da-' + d.correo + '-' + c.codigo, nombre: c.nombre, si, cambiar: () => this.cambiarDocente(PYPAcceso.guardarDocente(d.correo, si ? d.cursos.filter(x => x !== c.codigo) : d.cursos.concat(c.codigo)),
+            () => { document.getElementById('da-' + d.correo + '-' + c.codigo).checked = si; }) };
+        })
+      })),
       filtros: [['pendientes', 'Por aprobar'], ['habilitados', 'Habilitados'], ['todos', 'Todos']].map(([id, nombre]) => ({
         nombre: nombre + ' (' + t.lista.filter(grupos[id]).length + ')', activo: String(t.filtro === id), elegir: () => this.setState({ filtro: id }),
         bg: t.filtro === id ? '#1D3623' : '#FBF7EF', fg: t.filtro === id ? '#fff' : '#111'

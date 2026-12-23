@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Progreso de estudiantes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in{min-height:44px;padding:0 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:15px;background:#FBF7EF;color:#111;box-sizing:border-box;width:100%}
+.in:focus{outline:3px solid #809D71;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Ver la web de clases</a>
+        <a href="docente.html" aria-current="page" style="background: #375B2B">Mis estudiantes</a>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <a href="#" onClick="{{ salir }}">Salir</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1000px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">Mis estudiantes</h1>
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">{{ textoError }}</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ variosCursos }}" hint-placeholder-val="{{ false }}">
+    <div role="group" aria-label="Elegir curso" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ cursos }}" as="c" hint-placeholder-count="2">
+        <button type="button" id="{{ c.id }}" class="btn" onClick="{{ c.elegir }}" aria-pressed="{{ c.activo }}" style="background: {{ c.bg }}; color: {{ c.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit; text-align: left; padding: 8px 18px">{{ c.nombre }}</button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px; line-height: 1.2">{{ curso }}</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #444">{{ resumen }}</p>
+    </section>
+    <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; padding: 24px; font-size: 16px; line-height: 1.5; color: #444">Este curso todavía no tiene estudiantes habilitados. Aparecen aquí cuando la administración les da acceso.</p></sc-if>
+    <sc-if value="{{ hayGrupo }}" hint-placeholder-val="{{ true }}">
+    <div role="group" aria-label="Qué ver" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ vistas }}" as="f" hint-placeholder-count="2">
+        <button type="button" id="{{ f.id }}" class="btn" onClick="{{ f.elegir }}" aria-pressed="{{ f.activo }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit">{{ f.nombre }}</button>
+      </sc-for>
+    </div>
+    <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
+
+    <sc-if value="{{ enAsistencia }}" hint-placeholder-val="{{ false }}">
+    <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">Asistencia por clase</h2>
+      <div role="group" aria-label="Elegir clase" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ clases }}" as="k" hint-placeholder-count="4">
+          <button type="button" id="{{ k.id }}" class="btn" onClick="{{ k.elegir }}" aria-pressed="{{ k.activo }}" style="background: {{ k.bg }}; color: {{ k.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit">{{ k.nombre }}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 16px; font-weight: 600">{{ temaClase }}</p>
+      <div style="display: flex; flex-direction: column; border-top: 1px solid #E8DFCC">
+        <sc-for list="{{ lista }}" as="e" hint-placeholder-count="3">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E8DFCC">
+            <span style="flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; font-size: 16px"><strong>{{ e.nombre }}</strong><br><span style="font-size: 14px; color: #555">{{ e.senales }}</span></span>
+            <sc-for list="{{ e.botones }}" as="b" hint-placeholder-count="2">
+              <button type="button" id="{{ b.id }}" class="btn" onClick="{{ b.marcar }}" aria-pressed="{{ b.activo }}" aria-label="{{ b.nombre }}: {{ e.nombre }}" style="background: {{ b.bg }}; color: {{ b.fg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ b.nombre }}</button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ enProgreso }}" hint-placeholder-val="{{ true }}">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 class="sr">Progreso por estudiante</h2>
+      <sc-for list="{{ estudiantes }}" as="e" hint-placeholder-count="3">
+        <article class="card" style="overflow: hidden">
+          <button type="button" id="{{ e.id }}" onClick="{{ e.abrir }}" aria-expanded="{{ e.abierto }}" style="width: 100%; padding: 18px 20px; background: transparent; border: 0; cursor: pointer; font: inherit; color: #111; text-align: left; display: flex; flex-direction: column; gap: 10px">
+            <span style="display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; width: 100%"><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; overflow-wrap: anywhere">{{ e.nombre }}</span><span style="font-size: 15px; font-weight: 600">{{ e.texto }} · {{ e.pct }}</span></span>
+            <span style="display: block; width: 100%; height: 8px; background: #E8DFCC; border-radius: 99px; overflow: hidden"><span style="display: block; height: 100%; width: {{ e.pct }}; background: #1D3623"></span></span>
+            <span style="font-size: 14px; line-height: 1.5; color: #555">{{ e.detalle }}</span>
+          </button>
+          <sc-if value="{{ e.desplegado }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E8DFCC; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 20px">
+            <div>
+              <h3 style="margin: 0 0 4px; font-size: 16px">Clases</h3>
+              <sc-for list="{{ e.clases }}" as="k" hint-placeholder-count="4">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E8DFCC">
+                  <span style="flex: 1 1 260px; min-width: 0; font-size: 15px"><strong>Clase {{ k.n }}</strong> · {{ k.tema }}<br><span style="font-size: 14px; color: #555">{{ k.senales }}</span></span>
+                  <sc-for list="{{ k.botones }}" as="b" hint-placeholder-count="2">
+                    <button type="button" id="{{ b.id }}" class="btn" onClick="{{ b.marcar }}" aria-pressed="{{ b.activo }}" aria-label="{{ b.nombre }}: clase {{ k.n }}, {{ e.nombre }}" style="background: {{ b.bg }}; color: {{ b.fg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ b.nombre }}</button>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ e.conEntregas }}" hint-placeholder-val="{{ true }}">
+            <div>
+              <h3 style="margin: 0 0 4px; font-size: 16px">Entregas</h3>
+              <sc-for list="{{ e.entregas }}" as="x" hint-placeholder-count="2">
+                <form onSubmit="{{ x.guardar }}" style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E8DFCC">
+                  <span style="flex: 1 1 220px; min-width: 0; font-size: 15px"><strong>{{ x.nombre }}</strong><br><span style="font-size: 14px; color: #555">{{ x.estado }}</span></span>
+                  <button type="button" id="{{ x.idMarca }}" class="btn" onClick="{{ x.marcar }}" aria-pressed="{{ x.activo }}" style="background: {{ x.bg }}; color: {{ x.fg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ x.textoMarca }}</button>
+                  <input id="{{ x.idNota }}" class="in" value="{{ x.nota }}" maxlength="40" placeholder="Nota" aria-label="Nota de {{ x.nombre }}, {{ e.nombre }}" style="width: 110px">
+                  <button type="submit" class="btn" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Guardar nota</button>
+                </form>
+              </sc-for>
+            </div>
+            </sc-if>
+            <form onSubmit="{{ e.guardarComentario }}" style="display: flex; flex-direction: column; gap: 8px">
+              <label for="{{ e.idComentario }}" style="font-size: 16px; font-weight: 700">Comentario para el estudiante</label>
+              <textarea id="{{ e.idComentario }}" class="in" rows="3" maxlength="1000" style="padding: 10px 12px; resize: vertical">{{ e.comentario }}</textarea>
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><button type="submit" class="btn" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Guardar comentario</button><span role="status" style="font-size: 14px; color: #555">{{ e.guardado }}</span></div>
+            </form>
+          </div>
+          </sc-if>
+        </article>
+      </sc-for>
+    </section>
+    </sc-if>
+    </sc-if>
+    </sc-if>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Zoom · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cargando: true, error: '', sesion: null, materias: [], codigo: '', grupo: [], vista: 'progreso', clase: null, abierto: '', aviso: '', guardado: '' };
+    PYPAcceso.exigir().then(s => {
+      if (!s.admin && !s.clases.length) { location.replace('index.html'); return; }
+      this.state.sesion = s;
+      return PYPAcceso.contenido(s).then(h => {
+        // Un docente también puede ser estudiante de otro curso: aquí van solo los que da
+        const materias = PYP.armar(h, PYP.ahora()).materias.filter(m => s.admin || s.clases.includes(m.codigo));
+        this.state.materias = materias;
+        if (!materias.length) { this.setState({ cargando: false, error: 'Todavía no hay cursos publicados para mostrar.' }); return; }
+        return this.elegirCurso(materias[0]);
+      });
+    }).catch(e => this.falla(e));
+  }
+  falla(e) {
+    console.error('Palo & Palo:', e.code || e.message);
+    this.setState({ cargando: false, error: e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas en Firebase para ver el progreso.' : 'No pudimos cargar los datos. Revisa tu conexión y recarga la página.' });
+  }
+  elegirCurso(m) {
+    // La asistencia empieza en la última clase dada
+    const dadas = m.clases.filter(c => c.pasada), clase = dadas[dadas.length - 1] || m.clases[0];
+    this.setState({ codigo: m.codigo, cargando: true, error: '', grupo: [], abierto: '', aviso: '', clase: clase ? clase.n : null });
+    return PYPAcceso.grupo(m.codigo).then(grupo => { if (this.state.codigo === m.codigo) this.setState({ grupo, cargando: false }); });
+  }
+  // Muestra el cambio enseguida y lo deshace si no se pudo guardar
+  anotar(e, cambios, guardado) {
+    const seg = e.seguimiento, deshacer = [];
+    Object.keys(cambios).forEach(k => {
+      const v = cambios[k];
+      if (v && typeof v === 'object') {
+        const mapa = seg[k] = seg[k] || {};
+        Object.keys(v).forEach(i => {
+          const antes = mapa[i];
+          deshacer.push(() => { if (antes === undefined) delete mapa[i]; else mapa[i] = antes; });
+          if (v[i] === null) delete mapa[i]; else mapa[i] = v[i];
+        });
+      } else { const antes = seg[k]; deshacer.push(() => { seg[k] = antes; }); seg[k] = v; }
+    });
+    this.setState({ aviso: '', guardado: '' });
+    PYPAcceso.anotarSeguimiento(this.state.codigo, e.uid, cambios).then(() => { if (guardado) this.setState({ guardado: e.uid }); }).catch(err => {
+      console.error('Palo & Palo:', err.code || err.message);
+      deshacer.forEach(f => f());
+      this.setState({ aviso: 'No se guardó el cambio de ' + e.nombre + '. Revisa tu conexión y vuelve a intentarlo.' });
+    });
+  }
+  renderVals() {
+    const t = this.state, m = t.materias.find(x => x.codigo === t.codigo);
+    const color = si => ({ activo: String(si), bg: si ? '#1D3623' : '#FBF7EF', fg: si ? '#fff' : '#111' });
+    const v = {
+      cargando: t.cargando, error: !!t.error, textoError: t.error, listo: !t.cargando && !t.error && !!m,
+      admin: !!(t.sesion && t.sesion.admin), salir: ev => { ev.preventDefault(); PYPAcceso.salir(); }, aviso: t.aviso
+    };
+    if (!v.listo) return v;
+    const gente = t.grupo.map(e => ({ e, p: PYP.progreso(m, e.avance, e.seguimiento) }));
+    const senales = k => [k.entroVivo && 'Entró al link en vivo', k.vista && 'La marcó como vista'].filter(Boolean).join(' · ') || 'Sin actividad registrada';
+    // Tocar de nuevo el botón elegido borra la marca
+    const botones = (e, k, zona) => [['Presente', true, k.presente], ['Ausente', false, k.ausente]].map(([nombre, valor, si]) =>
+      Object.assign(color(si), { nombre, id: [zona, nombre, e.uid, k.n].join('-'), marcar: () => this.anotar(e, { asistencia: { [k.n]: si ? null : valor } }) }));
+    const promedio = gente.length && m.total ? Math.round(gente.reduce((n, x) => n + x.p.completas, 0) / (gente.length * m.total) * 100) : 0;
+
+    v.curso = m.nombre;
+    v.resumen = PYP.cuantos(gente.length, 'estudiante', 'estudiantes') + ' · ' + PYP.cuantos(m.dadas, 'clase dada', 'clases dadas') + ' de ' + m.total + (gente.length ? ' · Progreso promedio: ' + promedio + '%' : '');
+    v.variosCursos = t.materias.length > 1;
+    v.cursos = t.materias.map(x => Object.assign(color(x === m), { id: 'curso-' + x.codigo, nombre: x.nombre, elegir: () => this.elegirCurso(x).catch(e => this.falla(e)) }));
+    v.vacio = !gente.length; v.hayGrupo = !!gente.length;
+    v.vistas = [['progreso', 'Progreso'], ['asistencia', 'Tomar asistencia']].map(([id, nombre]) => Object.assign(color(t.vista === id), { id: 'ver-' + id, nombre, elegir: () => this.setState({ vista: id }) }));
+    v.enProgreso = t.vista === 'progreso'; v.enAsistencia = t.vista === 'asistencia';
+
+    const clase = m.clases.find(c => c.n === t.clase);
+    v.clases = m.clases.map(c => Object.assign(color(c === clase), { id: 'clase-' + c.n, nombre: 'Clase ' + c.n, elegir: () => this.setState({ clase: c.n }) }));
+    v.temaClase = clase ? clase.tema + (clase.cuando ? ' · ' + PYP.conDia(clase.cuando) : '') : 'Este curso todavía no tiene clases cargadas.';
+    v.lista = clase ? gente.map(({ e, p }) => { const k = p.clases.find(x => x.n === clase.n); return { nombre: e.nombre, senales: senales(k), botones: botones(e, k, 'a') }; }) : [];
+
+    v.estudiantes = gente.map(({ e, p }) => {
+      const abierto = t.abierto === e.uid;
+      return {
+        id: 'est-' + e.uid, nombre: e.nombre, texto: p.texto, pct: p.pct, abierto: String(abierto), desplegado: abierto,
+        abrir: () => this.setState({ abierto: abierto ? '' : e.uid, guardado: '' }),
+        detalle: ['Asistió a ' + PYP.cuantos(p.presentes, 'clase', 'clases') + ' en vivo', m.disponibles ? 'Abrió ' + p.abiertos + ' de ' + PYP.cuantos(m.disponibles, 'material', 'materiales') : '',
+          p.entregas.length ? 'Entregas: ' + p.entregadas + ' de ' + p.entregas.length : '', p.ultima ? 'Última actividad: ' + PYP.conDia(p.ultima) : 'Sin actividad en la web'].filter(Boolean).join(' · '),
+        clases: p.clases.map(k => ({ n: k.n, tema: k.tema, senales: senales(k), botones: botones(e, k, 'p') })),
+        conEntregas: !!p.entregas.length,
+        entregas: p.entregas.map((x, i) => {
+          const idNota = 'nota-' + e.uid + '-' + i;
+          return Object.assign(color(x.entregada), {
+            nombre: x.nombre, nota: x.nota, idNota, idMarca: 'entrega-' + e.uid + '-' + i, textoMarca: x.entregada ? '✓ Entregada' : 'Marcar entregada',
+            estado: (x.clase ? 'Clase ' + x.clase + ' · ' : '') + (x.entregada ? (x.nota ? 'Nota: ' + x.nota : 'Entregada, sin nota') : 'Sin entregar'),
+            marcar: () => { if (x.entregada) document.getElementById(idNota).value = ''; this.anotar(e, { entregas: { [x.id]: x.entregada ? null : '' } }); },
+            guardar: ev => { ev.preventDefault(); this.anotar(e, { entregas: { [x.id]: document.getElementById(idNota).value.trim() } }); }
+          });
+        }),
+        idComentario: 'comentario-' + e.uid, comentario: p.comentario, guardado: t.guardado === e.uid ? 'Comentario guardado.' : '',
+        guardarComentario: ev => { ev.preventDefault(); this.anotar(e, { comentario: document.getElementById('comentario-' + e.uid).value.trim() }, true); }
+      };
+    });
+    return v;
+  }
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
+<script src="dc.js"></script>
+</body>
+</html>

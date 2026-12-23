@@ -115,7 +115,7 @@
       var o = {
         codigo: m.codigo, sigla: m.codigo, nombre: m.materia || m.codigo, descripcion: m.descripcion, docente: m.docente,
         dias: m['dias y hora'] || 'Horario por confirmar', duracion: parseInt(m['duracion (min)'], 10) || DURACION_MIN, total: parseInt(m['total de clases'], 10) || 0, vivo: link(m['link en vivo']),
-        href: 'materia.html?m=' + encodeURIComponent(m.codigo), clases: []
+        href: 'materia.html?m=' + encodeURIComponent(m.codigo), clases: [], entregas: []
       };
       porCodigo[simple(m.codigo)] = o;
       return o;
@@ -139,7 +139,7 @@
       var k = m.clases.filter(function (c) { return simple(c.n) === simple(x.clase); })[0];
       if (!k) return;
       var tipo = x.tipo.toUpperCase() || 'LINK', col = COLOR[tipo] || COLOR.LINK, url = link(x.link);
-      var mat = { tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, bg: col[0], fg: col[1] };
+      var mat = { id: k.n + ' | ' + (x.nombre || url), tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, bg: col[0], fg: col[1] };
       k.materiales.push(mat);
       if (url) nuevos.push({ tipo: tipo, nombre: mat.nombre, donde: m.nombre + ' · Clase ' + k.n, href: m.href + '&c=' + encodeURIComponent(k.n) + '#materiales' });
     });
@@ -168,6 +168,7 @@
 
     var entregas = h.Entregas.map(function (e) {
       var m = porCodigo[simple(e.codigo)], d = fecha(e['fecha limite']);
+      if (m) m.entregas.push({ id: (e.clase || '') + ' | ' + (e.entrega || 'Entrega'), nombre: e.entrega || 'Entrega', clase: e.clase, cuando: d });
       if (!m || !d || dia(d) < dia(ahora)) return null;
       var url = link(e.link);
       return { cuando: d, nombre: e.entrega || 'Entrega', materia: m.nombre + (e.clase ? ' · Clase ' + e.clase : ''), clase: e.clase, corto: m.nombre, fecha: conDia(d), url: url, conLink: !!url };
@@ -201,10 +202,37 @@
     return { materias: materias, porCodigo: porCodigo, proxima: proximas[0] || null, semana: semana, nuevos: nuevos.slice(-4).reverse(), entregas: entregas, feriados: feriados, docentes: docentes };
   }
 
+  /* Progreso de un estudiante en una materia. Una clase cuenta como completada si el docente
+     le puso presente o si el estudiante la marcó como vista. */
+  function progreso(m, avance, seguimiento) {
+    var a = avance || {}, s = seguimiento || {}, asis = s.asistencia || {}, ent = s.entregas || {};
+    var esta = function (l, x) { return (l || []).indexOf(x) >= 0; };
+    var r = { completas: 0, presentes: 0, ausentes: 0, abiertos: 0, entregadas: 0, comentario: s.comentario || '' };
+    r.clases = m.clases.map(function (c) {
+      var o = { n: c.n, tema: c.tema, presente: asis[c.n] === true, ausente: asis[c.n] === false, vista: esta(a.vistas, c.n), entroVivo: esta(a.vivo, c.n) };
+      o.completa = o.presente || o.vista;
+      if (o.completa) r.completas++;
+      if (o.presente) r.presentes++;
+      if (o.ausente) r.ausentes++;
+      c.materiales.forEach(function (x) { if (x.conLink && esta(a.abiertos, x.id)) r.abiertos++; });
+      return o;
+    });
+    r.entregas = m.entregas.map(function (e) {
+      var hecha = typeof ent[e.id] === 'string';
+      if (hecha) r.entregadas++;
+      return { id: e.id, nombre: e.nombre, clase: e.clase, entregada: hecha, nota: ent[e.id] || '' };
+    });
+    r.pct = m.total ? Math.round(r.completas / m.total * 100) + '%' : '0%';
+    r.texto = r.completas + ' de ' + cuantos(m.total, 'clase', 'clases');
+    r.ultima = a.actualizado ? a.actualizado.toDate() : null;
+    return r;
+  }
+
   // ---------- Lo que usan las páginas ----------
   var P = window.PYP = {
     hoja: 'https://docs.google.com/spreadsheets/d/' + HOJA + '/edit',
     MESES: MESES, corta: corta, conDia: conDia, mismoDia: mismoDia, cuantos: cuantos,
+    progreso: progreso, armar: armar,
     ahora: function () { return new Date(); },
     hoyLargo: function () { var d = P.ahora(); return DIAS_LARGOS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; },
     // "Hoy · 18:00", "Mañana · 18:00" o "Mar 22 dic · 18:00"
@@ -219,13 +247,15 @@
         return PYPAcceso.publicar(h, p.catalogo, p.porCurso).then(function () { return p.catalogo.length; });
       });
     },
-    /* Une una página con el contenido de quien ingresó. Deja en el estado: datos, cargando, error, sesion. */
+    /* Une una página con el contenido de quien ingresó. Deja en el estado: datos, cargando, error, sesion, progreso. */
     conectar: function (comp) {
-      Object.assign(comp.state, { datos: null, cargando: true, error: false, sesion: null });
+      Object.assign(comp.state, { datos: null, cargando: true, error: false, sesion: null, progreso: {} });
       PYPAcceso.exigir().then(function (s) {
         comp.state.sesion = s;
-        return PYPAcceso.contenido(s);
-      }).then(function (h) {
+        return Promise.all([PYPAcceso.contenido(s), PYPAcceso.miProgreso(s)]);
+      }).then(function (r) {
+        var h = r[0];
+        comp.state.progreso = r[1];
         comp.setState({ datos: armar(h, P.ahora()), cargando: false });
         if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
       }).catch(function (e) {
@@ -234,6 +264,6 @@
       });
     },
     // Valores comunes a todas las páginas
-    base: function (comp) { var s = comp.state; return { listo: !!s.datos, cargando: s.cargando, error: s.error, admin: !!(s.sesion && s.sesion.admin), salir: PYPAcceso.salir }; }
+    base: function (comp) { var s = comp.state; return { listo: !!s.datos, cargando: s.cargando, error: s.error, admin: !!(s.sesion && s.sesion.admin), docente: !!(s.sesion && (s.sesion.admin || s.sesion.clases.length)), salir: PYPAcceso.salir }; }
   };
 })();

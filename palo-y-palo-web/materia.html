@@ -32,6 +32,7 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html">Docentes</a>
         <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ docente }}" hint-placeholder-val="{{ false }}"><a href="docente.html">Mis estudiantes</a></sc-if>
         <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
         <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>
@@ -126,16 +127,22 @@ a{color:#1D3623}a:hover{color:#444}
               <sc-if value="{{ k.enVivo }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #1D3623; color: #fff; border-radius: 12px; padding: 14px 16px">
                   <span style="font-size: 15px">Clase en vivo: {{ k.cuando }}</span>
-                  <sc-if value="{{ k.conVivo }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.vivo }}" target="_blank" rel="noopener" style="background: #809D71; color: #111">Entrar a la clase en vivo</a></sc-if>
+                  <sc-if value="{{ k.conVivo }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.vivo }}" onClick="{{ k.alVivo }}" target="_blank" rel="noopener" style="background: #809D71; color: #111">Entrar a la clase en vivo</a></sc-if>
                 </div>
               </sc-if>
               <sc-if value="{{ k.conContenidos }}" hint-placeholder-val="{{ false }}">
                 <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #444; white-space: pre-line">{{ k.contenidos }}</p>
               </sc-if>
+              <sc-if value="{{ k.puedeMarcar }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center">
+                  <button type="button" id="vista-{{ k.n }}" class="btn" onClick="{{ k.marcar }}" aria-pressed="{{ k.vista }}" style="background: {{ k.vistaBg }}; color: {{ k.vistaFg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ k.vistaTexto }}</button>
+                  <span style="font-size: 14px; color: #555">{{ k.asistencia }}</span>
+                </div>
+              </sc-if>
               <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px">
                 <sc-for list="{{ k.materiales }}" as="m" hint-placeholder-count="4">
                   <sc-if value="{{ m.conLink }}" hint-placeholder-val="{{ true }}">
-                  <a href="{{ m.url }}" target="_blank" rel="noopener" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
+                  <a href="{{ m.url }}" onClick="{{ m.abrir }}" target="_blank" rel="noopener" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
                     <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 10px; background: {{ m.bg }}; color: {{ m.fg }}; display: flex; align-items: center; justify-content: center">{{ m.tipo }}</span>
                     <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; color: #111">{{ m.nombre }}</span><span style="font-size: 13px; color: #555">{{ m.donde }}</span></span>
                   </a>
@@ -152,6 +159,7 @@ a{color:#1D3623}a:hover{color:#444}
           </sc-if>
         </div>
       </sc-for>
+      <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
     </section>
     </sc-if>
   </main>
@@ -170,7 +178,7 @@ class Component extends DCLogic {
     super(props);
     const q = new URLSearchParams(location.search);
     this.codigo = q.get('m') || '';
-    this.state = { sel: q.get('c'), mes: 0 };
+    this.state = { sel: q.get('c'), mes: 0, aviso: '' };
     PYP.conectar(this);
   }
   renderVals() {
@@ -216,16 +224,38 @@ class Component extends DCLogic {
     while (celdas.length % 7) celdas.push(hueco);
     v.celdas = celdas;
 
+    // El progreso se guarda solo para quien cursa la materia, no para el docente ni el administrador
+    const ses = this.state.sesion, cursa = ses.cursos.includes(m.codigo), mio = this.state.progreso[m.codigo] || {};
+    const prog = PYP.progreso(m, mio.avance, mio.seguimiento);
+    const anotar = (lista, valor, quitar) => PYPAcceso.anotarAvance(ses, m.codigo, lista, valor, quitar);
+    // Sin redibujar, para no interrumpir la apertura del link
+    const alAbrir = (lista, valor) => () => { if (cursa) anotar(lista, valor).catch(e => console.error('Palo & Palo:', e.code || e.message)); };
+    const marcar = (n, quitar) => {
+      const a = mio.avance, antes = a.vistas || [];
+      a.vistas = quitar ? antes.filter(x => x !== n) : antes.concat(n);
+      this.setState({ aviso: '' });
+      anotar('vistas', n, quitar).catch(e => {
+        console.error('Palo & Palo:', e.code || e.message);
+        a.vistas = antes;
+        this.setState({ aviso: 'No se guardó tu avance. Revisa tu conexión y vuelve a intentarlo.' });
+      });
+    };
+    v.aviso = this.state.aviso;
+
     // Lo más reciente arriba; si el curso no empezó, en el orden del programa
-    v.clases = (m.dadas ? m.clases.slice().reverse() : m.clases).map(c => ({
+    v.clases = (m.dadas ? m.clases.slice().reverse() : m.clases).map(c => { const p = prog.clases.find(x => x.n === c.n); return {
       n: c.n, tema: c.tema, fecha: c.cuando ? PYP.corta(c.cuando) : 'Fecha por confirmar', cuando: c.cuando ? PYP.cuando(c) : '',
       estado: c.pasada ? (c.grabada ? 'Grabada' : 'Clase dada') : c.proxima ? 'Próxima en vivo' : c.cuando ? 'Programada' : 'Por programar',
       estadoBg: c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#E8DFCC', estadoFg: c.pasada ? '#fff' : '#111',
       cuenta: c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
       abierta: c.n === sel, enVivo: !!c.proxima, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',
       contenidos: c.contenidos, conContenidos: !!c.contenidos,
-      materiales: c.materiales, pick: () => this.setState({ sel: c.n === sel ? '' : c.n })
-    }));
+      puedeMarcar: cursa && (c.pasada || c.listos > 0), vista: String(p.vista), marcar: () => marcar(c.n, p.vista),
+      vistaTexto: p.vista ? '✓ Clase vista' : 'Marcar como vista', vistaBg: p.vista ? '#1D3623' : 'transparent', vistaFg: p.vista ? '#F2E9D8' : '#1D3623',
+      asistencia: p.presente ? 'Tu docente registró tu asistencia.' : p.ausente ? 'Tu docente registró que no asististe en vivo.' : '',
+      alVivo: alAbrir('vivo', c.n),
+      materiales: c.materiales.map(x => Object.assign({}, x, { abrir: alAbrir('abiertos', x.id) })), pick: () => this.setState({ sel: c.n === sel ? '' : c.n })
+    }; });
     return v;
   }
 }
