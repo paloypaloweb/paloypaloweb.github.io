@@ -32,6 +32,7 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html" style="background: #375B2B">Docentes</a>
         <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ docente }}" hint-placeholder-val="{{ false }}"><a href="docente.html">Mis estudiantes</a></sc-if>
         <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
         <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>

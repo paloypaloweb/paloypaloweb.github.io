@@ -32,6 +32,7 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html">Docentes</a>
         <a href="perfil.html" style="background: #375B2B">Mi perfil</a>
+        <sc-if value="{{ docente }}" hint-placeholder-val="{{ false }}"><a href="docente.html">Mis estudiantes</a></sc-if>
         <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
         <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>
@@ -44,7 +45,7 @@ a{color:#1D3623}a:hover{color:#444}
       <sc-if value="{{ sinFoto }}" hint-placeholder-val="{{ true }}"><div style="width: 140px; height: 140px; border-radius: 50%; background: #DDD3BF; display: flex; align-items: center; justify-content: center; color: #555; font-size: 13px">Sin foto</div></sc-if>
       <div>
         <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 30px; line-height: 1.1; overflow-wrap: anywhere">{{ nombre }}</h1>
-        <p style="margin: 6px 0 0; font-size: 15px; color: #555">Estudiante · Instituto Palo &amp; Palo</p>
+        <p style="margin: 6px 0 0; font-size: 15px; color: #555">{{ rol }} · Instituto Palo &amp; Palo</p>
       </div>
       <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
         <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #809D71">{{ cuantas }}</span>
@@ -61,13 +62,18 @@ a{color:#1D3623}a:hover{color:#444}
 <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando el contenido…</p></sc-if>
       <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar el contenido. Revisa tu conexión y recarga la página.</p></sc-if>
       <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
-        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Avance por materia</h2>
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Mi progreso</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #555">Cuentan las clases a las que asististe en vivo y las que marcaste como vistas. Tu docente ve este avance y qué materiales abriste.</p>
+        <sc-if value="{{ sinAvance }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #555">No estás cursando ninguna materia.</p></sc-if>
         <sc-for list="{{ avance }}" as="a" hint-placeholder-count="4">
           <a href="{{ a.href }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; text-decoration: none; color: #111; padding: 10px 0; border-top: 1px solid #E8DFCC; min-height: 44px">
             <span style="font-weight: 600; font-size: 16px; flex: 1 1 180px">{{ a.nombre }}</span>
             <span style="flex: 2 1 220px; height: 8px; background: #E8DFCC; border-radius: 99px; overflow: hidden"><span style="display: block; height: 100%; width: {{ a.pct }}; background: #1D3623"></span></span>
             <span style="font-size: 14px; color: #444; width: 110px; text-align: right">{{ a.txt }}</span>
           </a>
+          <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5; color: #444">
+            <sc-for list="{{ a.detalles }}" as="x" hint-placeholder-count="2"><li style="white-space: pre-line; overflow-wrap: anywhere">{{ x }}</li></sc-for>
+          </ul>
         </sc-for>
       </section>
 
@@ -117,7 +123,16 @@ class Component extends DCLogic {
       ['Documento', e.documento], ['Ciudad y país', e.ciudad], ['Padre, madre o tutor', e.tutor]]
       .map(([titulo, valor]) => ({ titulo, valor: valor || 'Sin completar' }));
     v.cuantas = PYP.cuantos(d ? d.materias.length : 0, 'materia', 'materias');
-    v.avance = d ? d.materias.map(m => ({ nombre: m.nombre, href: m.href, pct: m.pct, txt: m.dadas + ' de ' + PYP.cuantos(m.total, 'clase', 'clases') })) : [];
+    const cursa = ses ? ses.cursos : [];
+    v.rol = v.docente && !cursa.length ? (ses.admin ? 'Administración' : 'Docente') : 'Estudiante';
+    v.avance = d ? d.materias.filter(m => cursa.includes(m.codigo)).map(m => {
+      const x = this.state.progreso[m.codigo] || {}, p = PYP.progreso(m, x.avance, x.seguimiento), detalles = [];
+      if (p.presentes + p.ausentes) detalles.push('Asistencia en vivo: ' + p.presentes + ' de ' + PYP.cuantos(p.presentes + p.ausentes, 'clase', 'clases'));
+      p.entregas.filter(e => e.entregada).forEach(e => detalles.push(e.nombre + ': ' + (e.nota ? 'nota ' + e.nota : 'recibida')));
+      if (p.comentario) detalles.push('Comentario de tu docente: ' + p.comentario);
+      return { nombre: m.nombre, href: m.href, pct: p.pct, txt: p.texto, detalles };
+    }) : [];
+    v.sinAvance = !!d && !v.avance.length;
     const suma = f => d ? d.materias.reduce((n, m) => n + f(m), 0) : 0;
     v.dadas = suma(m => m.dadas) + ' de ' + suma(m => m.total);
     v.materiales = suma(m => m.disponibles);

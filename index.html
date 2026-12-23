@@ -40,7 +40,7 @@ header img{height:52px;width:auto}
 nav,.tabs{display:flex;align-items:center;gap:4px}
 nav a{color:var(--crema);text-decoration:none;font-weight:500;font-size:16px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
 nav a:hover{background:var(--medio)}
-nav .est{border:1px solid var(--salvia);margin-left:8px}
+nav .acc{display:flex;gap:8px;margin-left:8px}nav .est{border:1px solid var(--salvia);white-space:nowrap}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;font-weight:600;font-size:17px;text-decoration:none;background:var(--crema);color:var(--oscuro)}
 .btn:hover{background:#fff}
@@ -118,13 +118,14 @@ footer{background:var(--oscuro);color:#D5DCC9;padding:32px max(5vw,20px)}
 footer .in{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}footer img{height:72px;width:auto}footer a{color:var(--crema)}
 
 @media(min-width:861px) and (max-width:1180px){.hero .fila{max-width:45vw}}
-@media(max-width:1180px){
+@media(max-width:1380px){
 html{scroll-padding-top:128px}
 header .in{flex-wrap:wrap}nav{display:contents}
 .tabs{order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.rep{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tabs a{flex:none;padding:0 12px}.tabs a:first-child{margin-left:-12px}
 }
+@media(max-width:1180px){.rep{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){nav .acc{gap:6px;margin-left:0}nav .est{font-size:14px;padding:0 9px}}
 @media(max-width:860px){
 .hero .in{justify-content:flex-start;min-height:0;padding:44px 0 min(88vw,470px)}
 .datos dl{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -151,7 +152,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 <body>
 <header><div class="in">
   <a href="#inicio" aria-label="Palo &amp; Palo, inicio"><img src="promo/logo-claro.png" alt="Palo &amp; Palo" width="66" height="52"></a>
-  <nav aria-label="Principal"><div class="tabs"><a href="#curso">Curso</a><a href="#clases">Cómo son las clases</a><a href="#media">Palo &amp; Palo Media</a><a href="#docente">Docente</a><a href="#pagos">Pagos</a><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas</a></div><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Soy estudiante</a></nav>
+  <nav aria-label="Principal"><div class="tabs"><a href="#curso">Curso</a><a href="#clases">Cómo son las clases</a><a href="#media">Palo &amp; Palo Media</a><a href="#docente">Docente</a><a href="#pagos">Pagos</a><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas</a></div><div class="acc"><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Soy estudiante</a><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html?como=docente">Soy docente</a></div></nav>
 </div></header>
 
 <main>

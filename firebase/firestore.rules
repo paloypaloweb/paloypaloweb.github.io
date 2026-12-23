@@ -17,6 +17,13 @@ service cloud.firestore {
     function misCursos() {
       return get(/databases/$(database)/documents/accesos/$(request.auth.uid)).data.cursos;
     }
+    // Cursos que da un docente; los asigna un administrador en docentes/{correo}
+    function misClases() {
+      return get(/databases/$(database)/documents/docentes/$(request.auth.token.email)).data.cursos;
+    }
+    function daElCurso(codigo) {
+      return conGoogle() && codigo in misClases();
+    }
     function texto(v, max) {
       return v is string && v.size() <= max;
     }
@@ -39,6 +46,12 @@ service cloud.firestore {
       allow get: if conGoogle() && request.auth.token.email == correo;
     }
 
+    match /docentes/{correo} {
+      allow get: if (conGoogle() && request.auth.token.email == correo) || esAdmin();
+      allow list, write: if esAdmin();
+    }
+
+    // Datos personales: los docentes no los ven, solo reciben el nombre en cursos/{codigo}/alumnos.
     match /estudiantes/{uid} {
       allow get: if esSuyo(uid) || esAdmin();
       allow list, delete: if esAdmin();
@@ -54,8 +67,37 @@ service cloud.firestore {
     }
 
     match /cursos/{codigo} {
-      allow get: if esAdmin() || (conGoogle() && codigo in misCursos());
+      allow get: if esAdmin() || daElCurso(codigo) || (conGoogle() && codigo in misCursos());
       allow list, write: if esAdmin();
+
+      // Lista del curso: solo el nombre de cada estudiante habilitado
+      match /alumnos/{uid} {
+        allow read: if esAdmin() || daElCurso(codigo);
+        allow write: if esAdmin();
+      }
+      // Lo que registra la web cuando el estudiante usa el curso
+      match /avance/{uid} {
+        allow get: if esSuyo(uid) || esAdmin() || daElCurso(codigo);
+        allow list: if esAdmin() || daElCurso(codigo);
+        allow create, update: if esSuyo(uid) && codigo in misCursos()
+          && request.resource.data.keys().hasOnly(['vistas', 'abiertos', 'vivo', 'actualizado'])
+          && request.resource.data.get('vistas', []) is list && request.resource.data.get('vistas', []).size() <= 200
+          && request.resource.data.get('abiertos', []) is list && request.resource.data.get('abiertos', []).size() <= 1000
+          && request.resource.data.get('vivo', []) is list && request.resource.data.get('vivo', []).size() <= 200
+          && request.resource.data.actualizado == request.time;
+      }
+      // Lo que anota el docente: asistencia, entregas, notas y comentario. El estudiante ve lo suyo.
+      match /seguimiento/{uid} {
+        allow get: if esSuyo(uid) || esAdmin() || daElCurso(codigo);
+        allow list: if esAdmin() || daElCurso(codigo);
+        allow create, update: if (esAdmin() || daElCurso(codigo))
+          && exists(/databases/$(database)/documents/cursos/$(codigo)/alumnos/$(uid))
+          && request.resource.data.keys().hasOnly(['asistencia', 'entregas', 'comentario', 'actualizado'])
+          && request.resource.data.get('asistencia', {}) is map
+          && request.resource.data.get('entregas', {}) is map
+          && texto(request.resource.data.get('comentario', ''), 1000)
+          && request.resource.data.actualizado == request.time;
+      }
     }
 
     // El catálogo solo tiene nombres de cursos: lo ve cualquiera que ingrese, para poder registrarse.
@@ -64,7 +106,7 @@ service cloud.firestore {
       allow write: if esAdmin();
     }
     match /general/{doc} {
-      allow get: if esAdmin() || (conGoogle() && misCursos().size() > 0);
+      allow get: if esAdmin() || (conGoogle() && misClases().size() > 0) || (conGoogle() && misCursos().size() > 0);
       allow write: if esAdmin();
     }
   }

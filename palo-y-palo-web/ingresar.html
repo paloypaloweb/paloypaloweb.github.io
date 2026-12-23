@@ -37,14 +37,26 @@ a{color:#1D3623}a:hover{color:#444}
       <p role="status" style="margin: 0; font-size: 17px; line-height: 1.5; color: #444">{{ texto }}</p>
       <sc-if value="{{ interno }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.5; padding: 12px 14px; border-radius: 10px; background: #E3D6B8">Google no permite ingresar desde Instagram ni Facebook. Abre el menú de esta ventana y elige abrirla en Chrome o Safari.</p></sc-if>
       <sc-if value="{{ afuera }}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-label="Cómo quieres ingresar" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <sc-for list="{{ accesos }}" as="a" hint-placeholder-count="2">
+            <button type="button" id="soy-{{ a.id }}" onClick="{{ a.elegir }}" aria-pressed="{{ a.activo }}" style="min-height: 56px; padding: 8px; border-radius: 12px; border: 2px solid #1D3623; background: {{ a.bg }}; color: {{ a.fg }}; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer">{{ a.nombre }}</button>
+          </sc-for>
+        </div>
         <button type="button" class="btn" onClick="{{ ingresar }}" disabled="{{ ocupado }}" style="justify-content: center; min-height: 52px; background: #fff; color: #111; border: 1px solid #747775; cursor: pointer; font-family: inherit; font-size: 16px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.600z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>{{ textoBoton }}</button>
-        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #555">Si es tu primera vez, después te pedimos algunos datos para registrarte. Palo &amp; Palo no ve tu contraseña de Google.</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #555">{{ ayuda }} Palo &amp; Palo no ve tu contraseña de Google.</p>
       </sc-if>
       <sc-if value="{{ pendiente }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-wrap: wrap; gap: 10px">
           <button type="button" class="btn" onClick="{{ revisar }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Ver si ya tengo acceso</button>
           <a class="btn" href="../index.html#contacto" style="background: #809D71; color: #111">Escribir por WhatsApp</a>
           <a class="btn" href="registro.html" style="border: 1px solid #375B2B">Editar mis datos</a>
+        </div>
+        <button type="button" onClick="{{ salir }}" style="align-self: flex-start; min-height: 44px; padding: 0; background: transparent; border: 0; color: #1D3623; text-decoration: underline; font: inherit; font-size: 15px; cursor: pointer">Entrar con otra cuenta</button>
+      </sc-if>
+      <sc-if value="{{ noDocente }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" class="btn" onClick="{{ revisar }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Ver si ya tengo acceso</button>
+          <button type="button" class="btn" onClick="{{ comoEstudiante }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Entrar como estudiante</button>
         </div>
         <button type="button" onClick="{{ salir }}" style="align-self: flex-start; min-height: 44px; padding: 0; background: transparent; border: 0; color: #1D3623; text-decoration: underline; font: inherit; font-size: 15px; cursor: pointer">Entrar con otra cuenta</button>
       </sc-if>
@@ -64,33 +76,45 @@ a{color:#1D3623}a:hover{color:#444}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { paso: PYPAcceso.configurado ? 'cargando' : 'cerrado', sesion: null, ocupado: false, aviso: '' };
+    const q = new URLSearchParams(location.search);
+    this.vuelve = q.has('volver');
+    const docente = q.get('como') === 'docente' || PYPAcceso.volver().startsWith('docente.html');
+    this.state = { como: docente ? 'docente' : 'estudiante', paso: PYPAcceso.configurado ? 'cargando' : 'cerrado', sesion: null, ocupado: false, aviso: '' };
     if (PYPAcceso.configurado) this.revisar();
   }
   // Lleva a cada persona a donde le toca: sus clases, el registro o la espera
   revisar() {
     return PYPAcceso.sesion().then(s => {
       if (!s) this.setState({ paso: 'afuera', ocupado: false });
-      else if (s.admin || (s.perfil && s.cursos.length)) location.replace(PYPAcceso.volver());
+      else if (this.state.como === 'docente' && !s.admin && !s.clases.length) this.setState({ paso: 'noDocente', sesion: s, ocupado: false });
+      else if (this.state.como === 'docente') location.replace(this.vuelve ? PYPAcceso.volver() : 'docente.html');
+      else if (s.admin || s.clases.length || (s.perfil && s.cursos.length)) location.replace(PYPAcceso.volver());
       else if (!s.perfil) location.replace('registro.html');
       else this.setState({ paso: 'pendiente', sesion: s, ocupado: false });
     }).catch(e => { console.error('Palo & Palo:', e.message); this.setState({ paso: 'error', ocupado: false }); });
   }
   renderVals() {
-    const t = this.state, p = t.sesion && t.sesion.perfil;
+    const t = this.state, p = t.sesion && t.sesion.perfil, docente = t.como === 'docente';
     const [titulo, texto] = {
       cargando: ['Ingresar', 'Un momento…'],
       cerrado: ['Muy pronto', 'El ingreso de estudiantes todavía no está abierto. Mientras tanto, escríbenos por WhatsApp desde la página de cursos.'],
-      afuera: ['Ingresa a tus clases', 'Usa tu cuenta de Google para ver tus clases en vivo, el calendario y los materiales.'],
+      afuera: docente ? ['Ingresa como docente', 'Usa tu cuenta de Google para ver tus cursos, tomar asistencia y seguir el progreso de tus estudiantes.'] : ['Ingresa a tus clases', 'Usa tu cuenta de Google para ver tus clases en vivo, el calendario y los materiales.'],
       pendiente: ['¡Listo' + (p ? ', ' + p.nombre.split(' ')[0] : '') + '! Recibimos tu registro', 'Cuando confirmemos tu pago, habilitamos tu curso y podrás verlo al ingresar con esta misma cuenta.'],
+      noDocente: ['Tu cuenta no figura como docente', 'Pide a la administración de Palo & Palo que agregue este correo como docente: ' + (t.sesion ? t.sesion.correo : '')],
       error: ['No pudimos ingresar', 'Revisa tu conexión y recarga la página.']
     }[t.paso];
     return {
-      titulo, texto, afuera: t.paso === 'afuera', pendiente: t.paso === 'pendiente',
+      titulo, texto, afuera: t.paso === 'afuera', pendiente: t.paso === 'pendiente', noDocente: t.paso === 'noDocente',
+      accesos: [['estudiante', 'Soy estudiante'], ['docente', 'Soy docente']].map(([id, nombre]) => ({
+        id, nombre, activo: String(t.como === id), bg: t.como === id ? '#1D3623' : 'transparent', fg: t.como === id ? '#F2E9D8' : '#1D3623',
+        elegir: () => this.setState({ como: id, aviso: '' })
+      })),
+      ayuda: docente ? 'Entra con el correo que registró la administración.' : 'Si es tu primera vez, después te pedimos algunos datos para registrarte.',
+      comoEstudiante: () => { this.setState({ como: 'estudiante', aviso: '' }); this.revisar(); },
       interno: t.paso === 'afuera' && PYPAcceso.navegadorInterno(),
       ocupado: t.ocupado, textoBoton: t.ocupado ? 'Ingresando…' : 'Continuar con Google', aviso: t.aviso,
       salir: PYPAcceso.salir,
-      revisar: () => { this.setState({ aviso: '' }); this.revisar().then(() => { if (this.state.paso === 'pendiente') this.setState({ aviso: 'Todavía no está habilitado. Si ya pagaste, escríbenos por WhatsApp.' }); }); },
+      revisar: () => { this.setState({ aviso: '' }); this.revisar().then(() => { if (this.state.paso === 'noDocente') this.setState({ aviso: 'Este correo todavía no está agregado.' }); if (this.state.paso === 'pendiente') this.setState({ aviso: 'Todavía no está habilitado. Si ya pagaste, escríbenos por WhatsApp.' }); }); },
       ingresar: () => {
         this.setState({ ocupado: true, aviso: '' });
         PYPAcceso.ingresar().then(() => this.revisar())

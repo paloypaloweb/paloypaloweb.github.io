@@ -4,7 +4,11 @@
    - estudiantes/{uid}   datos que completa el estudiante en registro.html
    - accesos/{uid}       cursos habilitados; solo los cambia un administrador
    - admins/{correo}     administradores; se crean a mano en la consola de Firebase
-   - cursos/{codigo}     clases, links y materiales; solo los lee quien tiene ese curso
+   - docentes/{correo}   cursos que da cada docente; solo los cambia un administrador
+   - cursos/{codigo}     clases, links y materiales; solo los lee quien tiene ese curso o lo da
+     - alumnos/{uid}     nombre de cada estudiante habilitado, para el docente
+     - avance/{uid}      lo que registra la web: clases vistas, materiales abiertos, ingreso al vivo
+     - seguimiento/{uid} lo que anota el docente: asistencia, entregas, notas y comentario
    - general/catalogo    nombres de los cursos, para el registro
    - general/docentes, general/feriados
    Quién puede leer y escribir cada uno lo deciden las reglas de firebase/firestore.rules. */
@@ -23,6 +27,13 @@
     return db.doc(ruta).get().then(function (d) { return d.exists ? d.data() : null; });
   }
 
+  // Mientras las reglas nuevas no estén publicadas en Firebase, la web sigue funcionando como antes
+  function sinPermiso(valor) {
+    return function (e) { if (e.code === 'permission-denied') return valor; throw e; };
+  }
+  function porId(q) { var o = {}; q.forEach(function (d) { o[d.id] = d.data(); }); return o; }
+  function ahora() { return firebase.firestore.FieldValue.serverTimestamp(); }
+
   // Quién entró y qué tiene habilitado. Sin sesión devuelve null.
   function sesion() {
     if (!configurado) return Promise.reject(new Error('Falta completar firebase-config.js'));
@@ -30,10 +41,11 @@
       var soltar = auth.onAuthStateChanged(function (u) { soltar(); ok(u); }, mal);
     }).then(function (u) {
       if (!u) return null;
-      return Promise.all([datos('admins/' + u.email), datos('estudiantes/' + u.uid), datos('accesos/' + u.uid)]).then(function (r) {
+      return Promise.all([datos('admins/' + u.email), datos('estudiantes/' + u.uid), datos('accesos/' + u.uid), datos('docentes/' + u.email).catch(sinPermiso(null))]).then(function (r) {
         return {
           uid: u.uid, correo: u.email, nombreGoogle: u.displayName || '',
-          admin: !!r[0], perfil: r[1], cursos: (r[2] && r[2].cursos) || []
+          admin: !!r[0], perfil: r[1], cursos: (r[2] && r[2].cursos) || [],
+          clases: (r[3] && r[3].cursos) || [] // cursos que da como docente
         };
       });
     });
@@ -67,11 +79,11 @@
     navegadorInterno: function () { return /Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent); },
 
     /* Para las páginas con contenido: deja pasar solo a quien tiene algún curso habilitado
-       (o es administrador). A los demás los lleva a ingresar.html. */
+       (o es docente o administrador). A los demás los lleva a ingresar.html. */
     exigir: function () {
       if (!configurado) { A.irAIngresar(); return new Promise(function () {}); }
       return sesion().then(function (s) {
-        if (s && (s.admin || (s.perfil && s.cursos.length))) return s;
+        if (s && (s.admin || s.clases.length || (s.perfil && s.cursos.length))) return s;
         A.irAIngresar();
         return new Promise(function () {}); // la página está cambiando
       });
@@ -83,14 +95,14 @@
     // Solo se vuelve a páginas de esta misma web
     volver: function () {
       var v = new URLSearchParams(location.search).get('volver') || '';
-      return /^(index|materia|perfil|docentes|panel|registro)\.html([?#].*)?$/.test(v) ? v : 'index.html';
+      return /^(index|materia|perfil|docentes|docente|panel|registro)\.html([?#].*)?$/.test(v) ? v : 'index.html';
     },
 
     // Contenido que esta persona puede ver, con la misma forma que las pestañas de la hoja
     contenido: function (s) {
       var cursos = s.admin
         ? db.collection('cursos').get().then(function (q) { return q.docs.map(function (d) { return d.data(); }); })
-        : Promise.all(s.cursos.map(function (c) { return datos('cursos/' + c); }));
+        : Promise.all(s.cursos.concat(s.clases.filter(function (c) { return s.cursos.indexOf(c) < 0; })).map(function (c) { return datos('cursos/' + c); }));
       return Promise.all([cursos, datos('general/docentes'), datos('general/feriados')]).then(function (r) {
         var h = { Materias: [], Clases: [], Materiales: [], Entregas: [], Docentes: (r[1] && r[1].filas) || [], Feriados: (r[2] && r[2].filas) || [] };
         r[0].filter(Boolean).sort(function (a, b) { return a.orden - b.orden; }).forEach(function (c) {
@@ -111,6 +123,46 @@
       return db.doc('estudiantes/' + s.uid).set(doc);
     },
 
+    // ---------- Progreso ----------
+    // Lo del propio estudiante, por curso: { M1: { avance, seguimiento } }
+    miProgreso: function (s) {
+      var o = {};
+      return Promise.all(s.cursos.map(function (c) {
+        return Promise.all(['avance', 'seguimiento'].map(function (x) {
+          return datos('cursos/' + c + '/' + x + '/' + s.uid).catch(sinPermiso(null));
+        })).then(function (r) { o[c] = { avance: r[0] || {}, seguimiento: r[1] || {} }; });
+      })).then(function () { return o; });
+    },
+    // lista: 'vistas', 'abiertos' o 'vivo'
+    anotarAvance: function (s, codigo, lista, valor, quitar) {
+      var F = firebase.firestore.FieldValue, d = { actualizado: ahora() };
+      d[lista] = quitar ? F.arrayRemove(valor) : F.arrayUnion(valor);
+      return db.doc('cursos/' + codigo + '/avance/' + s.uid).set(d, { merge: true });
+    },
+
+    // ---------- Docentes ----------
+    grupo: function (codigo) {
+      return Promise.all(['alumnos', 'avance', 'seguimiento'].map(function (x) {
+        return db.collection('cursos/' + codigo + '/' + x).get().then(porId);
+      })).then(function (r) {
+        return Object.keys(r[0]).map(function (uid) {
+          return { uid: uid, nombre: r[0][uid].nombre, avance: r[1][uid] || {}, seguimiento: r[2][uid] || {} };
+        }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+      });
+    },
+    // cambios: { asistencia: { '1': true } }, { entregas: { id: 'nota' } } o { comentario: '…' }. null borra el dato.
+    anotarSeguimiento: function (codigo, uid, cambios) {
+      var d = { actualizado: ahora() };
+      Object.keys(cambios).forEach(function (k) {
+        var v = cambios[k];
+        if (v && typeof v === 'object') {
+          d[k] = {};
+          Object.keys(v).forEach(function (i) { d[k][i] = v[i] === null ? firebase.firestore.FieldValue.delete() : v[i]; });
+        } else d[k] = v;
+      });
+      return db.doc('cursos/' + codigo + '/seguimiento/' + uid).set(d, { merge: true });
+    },
+
     // ---------- Administración (las reglas rechazan estas acciones a los demás) ----------
     estudiantes: function () {
       return Promise.all([db.collection('estudiantes').get(), db.collection('accesos').get()]).then(function (r) {
@@ -126,6 +178,30 @@
         cursos: habilitar ? F.arrayUnion(codigo) : F.arrayRemove(codigo),
         resueltos: F.arrayUnion(codigo), actualizado: F.serverTimestamp(), por: admin.correo
       }, { merge: true });
+    },
+    // null si todavía no se publicaron las reglas nuevas
+    docentes: function () {
+      return db.collection('docentes').get().then(function (q) {
+        return q.docs.map(function (d) { return { correo: d.id, cursos: d.data().cursos || [] }; });
+      }).catch(sinPermiso(null));
+    },
+    guardarDocente: function (correo, cursos) { return db.doc('docentes/' + correo).set({ cursos: cursos, actualizado: ahora() }); },
+    quitarDocente: function (correo) { return db.doc('docentes/' + correo).delete(); },
+    // Deja en cada curso la lista de nombres que ve el docente, igual a los accesos habilitados
+    actualizarListas: function (estudiantes, codigos) {
+      return Promise.all(codigos.map(function (c) {
+        return db.collection('cursos/' + c + '/alumnos').get().then(function (q) {
+          var hay = porId(q), lote = db.batch(), cambios = 0;
+          estudiantes.forEach(function (e) {
+            if (!e.acceso || (e.acceso.cursos || []).indexOf(c) < 0) return;
+            var nombre = e.nombre + ' ' + e.apellido;
+            if (!hay[e.uid] || hay[e.uid].nombre !== nombre) { lote.set(db.doc('cursos/' + c + '/alumnos/' + e.uid), { nombre: nombre }); cambios++; }
+            delete hay[e.uid];
+          });
+          Object.keys(hay).forEach(function (uid) { lote.delete(db.doc('cursos/' + c + '/alumnos/' + uid)); cambios++; });
+          return cambios ? lote.commit() : null;
+        });
+      })).catch(sinPermiso(null));
     },
     // Permiso de solo lectura para la hoja, con la misma cuenta que ya ingresó
     permisoHoja: function () {
