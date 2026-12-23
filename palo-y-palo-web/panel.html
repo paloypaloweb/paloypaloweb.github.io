@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Administrar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in{min-height:44px;padding:0 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:15px;background:#FBF7EF;color:#111;box-sizing:border-box;width:100%}
+.in:focus{outline:3px solid #809D71;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Ver la web de clases</a>
+        <a href="#" onClick="{{ salir }}">Salir</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1000px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">Administrar</h1>
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar los datos. Revisa tu conexión y recarga la página.</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
+    <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Contenido de las clases</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #444">Los cambios de la hoja de Google se ven en la web cuando los publicas aquí. {{ publicado }}</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button type="button" class="btn" onClick="{{ publicar }}" disabled="{{ publicando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">{{ textoPublicar }}</button>
+        <a class="btn" href="{{ hoja }}" target="_blank" rel="noopener" style="border: 1px solid #375B2B">Abrir la hoja</a>
+      </div>
+      <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ avisoHoja }}</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Estudiantes</h2>
+      <div role="group" aria-label="Filtrar estudiantes" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ filtros }}" as="f" hint-placeholder-count="3">
+          <button type="button" class="btn" onClick="{{ f.elegir }}" aria-pressed="{{ f.activo }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit">{{ f.nombre }}</button>
+        </sc-for>
+      </div>
+      <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ avisoAcceso }}</p>
+      <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; padding: 24px; font-size: 16px; color: #444">{{ textoVacio }}</p></sc-if>
+      <sc-for list="{{ estudiantes }}" as="e" hint-placeholder-count="2">
+        <article class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+            <sc-if value="{{ e.conFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ e.foto }}" alt="" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover"></sc-if>
+            <div style="flex: 1 1 240px; min-width: 0">
+              <h3 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px; overflow-wrap: anywhere">{{ e.nombreCompleto }}</h3>
+              <p style="margin: 2px 0 0; font-size: 14px; color: #555; overflow-wrap: anywhere">{{ e.correo }}</p>
+            </div>
+            <sc-if value="{{ e.conWhatsapp }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ e.enlaceWhatsapp }}" target="_blank" rel="noopener" style="border: 1px solid #375B2B">{{ e.textoWhatsapp }}</a></sc-if>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #444; overflow-wrap: anywhere">{{ e.detalle }}</p>
+          <div style="display: flex; flex-direction: column; border-top: 1px solid #E8DFCC">
+            <sc-for list="{{ e.cursos }}" as="c" hint-placeholder-count="1">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E8DFCC">
+                <span style="flex: 1 1 260px; font-size: 15px"><strong>{{ c.nombre }}</strong><br><span style="color: #555; font-size: 14px">{{ c.estado }}</span></span>
+                <button type="button" class="btn" onClick="{{ c.cambiar }}" disabled="{{ c.ocupado }}" aria-label="{{ c.accion }}: {{ c.nombre }}, {{ e.nombreCompleto }}" style="background: {{ c.bg }}; color: {{ c.fg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ c.accion }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </article>
+      </sc-for>
+    </section>
+    </sc-if>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Google Meet · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cargando: true, error: false, sesion: null, lista: [], cursos: [], fecha: null, filtro: 'pendientes', ocupado: '', publicando: false, avisoHoja: '', avisoAcceso: '' };
+    PYPAcceso.exigir().then(s => {
+      if (!s.admin) { location.replace('index.html'); return; }
+      this.state.sesion = s;
+      return this.cargar();
+    }).catch(e => { console.error('Palo & Palo:', e.message); this.setState({ cargando: false, error: true }); });
+  }
+  cargar() {
+    return Promise.all([PYPAcceso.estudiantes(), PYPAcceso.catalogo(), PYPAcceso.ultimaPublicacion()]).then(([lista, cursos, fecha]) => {
+      lista.sort((a, b) => b.creado.toMillis() - a.creado.toMillis());
+      this.setState({ lista, cursos, fecha, cargando: false });
+    });
+  }
+  renderVals() {
+    const t = this.state;
+    const tiene = e => (e.acceso && e.acceso.cursos) || [], resueltos = e => (e.acceso && e.acceso.resueltos) || [];
+    const grupos = {
+      pendientes: e => !e.acceso || e.solicitados.some(c => !resueltos(e).includes(c)),
+      habilitados: e => tiene(e).length > 0,
+      todos: () => true
+    };
+    const nombreCurso = c => (t.cursos.find(x => x.codigo === c) || { nombre: c }).nombre;
+    const visibles = t.lista.filter(grupos[t.filtro]);
+    const f = t.fecha;
+    return {
+      cargando: t.cargando, error: t.error, listo: !t.cargando && !t.error, hoja: PYP.hoja,
+      salir: ev => { ev.preventDefault(); PYPAcceso.salir(); },
+      publicado: f ? 'Última publicación: ' + PYP.conDia(f) + ' a las ' + f.toTimeString().slice(0, 5) + '.' : 'Todavía no publicaste nada.',
+      publicando: t.publicando, textoPublicar: t.publicando ? 'Publicando…' : 'Publicar los cambios de la hoja', avisoHoja: t.avisoHoja, avisoAcceso: t.avisoAcceso,
+      publicar: () => {
+        this.setState({ publicando: true, avisoHoja: '' });
+        PYP.publicarHoja().then(n => this.cargar().then(() => this.setState({ publicando: false, avisoHoja: 'Listo: ' + PYP.cuantos(n, 'curso publicado', 'cursos publicados') + '.' })))
+          .catch(e => { console.error('Palo & Palo:', e.code || e.message); this.setState({ publicando: false, avisoHoja: e.code ? PYPAcceso.mensaje(e) : e.message }); });
+      },
+      filtros: [['pendientes', 'Por aprobar'], ['habilitados', 'Habilitados'], ['todos', 'Todos']].map(([id, nombre]) => ({
+        nombre: nombre + ' (' + t.lista.filter(grupos[id]).length + ')', activo: String(t.filtro === id), elegir: () => this.setState({ filtro: id }),
+        bg: t.filtro === id ? '#1D3623' : '#FBF7EF', fg: t.filtro === id ? '#fff' : '#111'
+      })),
+      vacio: !visibles.length,
+      textoVacio: { pendientes: 'No hay registros por aprobar.', habilitados: 'Todavía no hay estudiantes habilitados.', todos: 'Todavía no se registró nadie.' }[t.filtro],
+      estudiantes: visibles.map(e => {
+        const mios = tiene(e), tel = e.whatsapp.replace(/\D/g, ''), nombre = e.nombre.split(' ')[0];
+        const texto = mios.length
+          ? 'Hola ' + nombre + ', ya tienes acceso a ' + mios.map(nombreCurso).join(' y ') + '. Ingresa con tu cuenta ' + e.correo + ' en ' + new URL('ingresar.html', location.href).href
+          : 'Hola ' + nombre + ', te escribimos de Palo & Palo por tu registro.';
+        const codigos = t.cursos.map(c => c.codigo).concat(mios.filter(c => !t.cursos.some(x => x.codigo === c)));
+        return {
+          nombreCompleto: e.nombre + ' ' + e.apellido, correo: e.correo, foto: e.foto, conFoto: !!e.foto,
+          conWhatsapp: !!tel, enlaceWhatsapp: 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto), textoWhatsapp: mios.length ? 'Avisarle por WhatsApp' : 'Escribirle por WhatsApp',
+          detalle: [['WhatsApp', e.whatsapp], ['Ciudad', e.ciudad], ['Nacimiento', e.nacimiento.split('-').reverse().join('/')], ['Documento', e.documento], ['Tutor', e.tutor], ['Registro', PYP.corta(e.creado.toDate())]]
+            .filter(x => x[1]).map(x => x[0] + ': ' + x[1]).join(' · '),
+          cursos: codigos.map(c => {
+            const si = mios.includes(c), clave = e.uid + '/' + c;
+            return {
+              nombre: nombreCurso(c), estado: si ? 'Habilitado' : resueltos(e).includes(c) ? 'Sin acceso' : e.solicitados.includes(c) ? 'Lo pidió al registrarse' : 'No lo pidió',
+              accion: t.ocupado === clave ? 'Guardando…' : si ? 'Quitar acceso' : 'Habilitar', ocupado: !!t.ocupado, bg: si ? 'transparent' : '#1D3623', fg: si ? '#1D3623' : '#F2E9D8',
+              cambiar: () => {
+                this.setState({ ocupado: clave, avisoAcceso: '' });
+                PYPAcceso.cambiarAcceso(t.sesion, e.uid, c, !si).then(() => this.cargar()).then(() => this.setState({ ocupado: '' }))
+                  .catch(err => { console.error('Palo & Palo:', err.message); this.setState({ ocupado: '', avisoAcceso: 'No se guardó el cambio de ' + e.nombre + '. Revisa tu conexión y vuelve a intentarlo.' }); });
+              }
+            };
+          })
+        };
+      })
+    };
+  }
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
+<script src="dc.js"></script>
+</body>
+</html>

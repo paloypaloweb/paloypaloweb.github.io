@@ -15,7 +15,8 @@
 body{margin:0;background:#F2E9D8}
 a{color:#1D3623}a:hover{color:#444}
 .nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
-.nav a:hover{background:#375B2B;color:#fff}
+.nav button{color:#fff;background:transparent;border:1px solid #809D71;padding:10px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:15px;min-height:44px;cursor:pointer}
+.nav a:hover,.nav button:hover{background:#375B2B;color:#fff}
 .card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
 .btn:hover{filter:brightness(0.95)}
@@ -31,6 +32,8 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html">Docentes</a>
         <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>
     </div>
   </header>
@@ -38,29 +41,37 @@ a{color:#1D3623}a:hover{color:#444}
   <main style="max-width: 1200px; margin: 0 auto; padding: 40px 32px 64px; display: flex; flex-direction: column; gap: 40px">
     <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
       <div style="flex: 1 1 420px; display: flex; flex-direction: column; justify-content: center; gap: 12px">
-        <p style="margin: 0; font-size: 15px; color: #555; font-weight: 500">Lunes 21 de diciembre</p>
-        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em">Hola, [Nombre del estudiante]</h1>
+        <p style="margin: 0; font-size: 15px; color: #555; font-weight: 500">{{ hoy }}</p>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em">{{ saludo }}</h1>
         <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #444; max-width: 520px">Aquí tienes tus materias, el calendario de clases y todos los materiales. Si no llegas a la clase en vivo, la grabación queda en la misma clase.</p>
       </div>
+      <sc-if value="{{ hayProxima }}" hint-placeholder-val="{{ true }}">
       <div style="flex: 1 1 420px; background: #1D3623; color: #fff; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
         <div style="display: flex; align-items: center; gap: 10px">
-          <span style="display: inline-flex; align-items: center; gap: 8px; background: #809D71; color: #111; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D3623"></span>PRÓXIMA CLASE EN VIVO</span>
-          <span style="font-size: 14px; color: #ccc">Mañana · 18:00</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; background: #809D71; color: #111; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1D3623"></span>{{ p.etiqueta }}</span>
+          <span style="font-size: 14px; color: #ccc">{{ p.cuando }}</span>
         </div>
         <div>
-          <p style="margin: 0 0 4px; font-size: 15px; color: #ccc">[Materia 1] · Clase 8</p>
-          <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 28px; line-height: 1.15">[Tema de la clase 8]</h2>
-          <p style="margin: 8px 0 0; font-size: 15px; color: #ccc">Docente: [Nombre del docente]</p>
+          <p style="margin: 0 0 4px; font-size: 15px; color: #ccc">{{ p.materia }} · Clase {{ p.n }}</p>
+          <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 28px; line-height: 1.15">{{ p.tema }}</h2>
+          <p style="margin: 8px 0 0; font-size: 15px; color: #ccc">Docente: {{ p.docente }}</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
-          <a class="btn" href="https://meet.google.com/" style="background: #809D71; color: #111">
+          <sc-if value="{{ p.conLink }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ p.vivo }}" target="_blank" rel="noopener" style="background: #809D71; color: #111">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
-            Entrar a la clase en vivo</a>
-          <a class="btn" href="materia.html" style="background: transparent; color: #fff; border: 1px solid #555">Ver materiales</a>
+            Entrar a la clase en vivo</a></sc-if>
+          <a class="btn" href="{{ p.href }}" style="background: transparent; color: #fff; border: 1px solid #555">Ver materiales</a>
         </div>
       </div>
+      </sc-if>
+      <sc-if value="{{ sinProxima }}" hint-placeholder-val="{{ false }}">
+        <div style="flex: 1 1 420px; background: #1D3623; color: #fff; border-radius: 20px; padding: 28px; display: flex; align-items: center"><p style="margin: 0; font-size: 18px">No hay clases en vivo programadas por ahora.</p></div>
+      </sc-if>
     </section>
 
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando el contenido…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar el contenido. Revisa tu conexión y recarga la página.</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
     <section style="display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 8px">
         <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 28px">Mis materias</h2>
@@ -68,7 +79,7 @@ a{color:#1D3623}a:hover{color:#444}
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px">
         <sc-for list="{{ materias }}" as="m" hint-placeholder-count="4">
-          <a href="materia.html" class="card" style="text-decoration: none; color: #111; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <a href="{{ m.href }}" class="card" style="text-decoration: none; color: #111; padding: 20px; display: flex; flex-direction: column; gap: 14px">
             <div style="display: flex; justify-content: space-between; align-items: center">
               <span style="width: 44px; height: 44px; border-radius: 12px; background: #1D3623; color: #809D71; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 18px">{{ m.sigla }}</span>
               <span style="font-size: 13px; font-weight: 600; color: #555">{{ m.dias }}</span>
@@ -89,9 +100,10 @@ a{color:#1D3623}a:hover{color:#444}
     <section style="display: flex; flex-wrap: wrap; gap: 24px">
       <div class="card" style="flex: 2 1 520px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
-          <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Esta semana</h2>
+          <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Próximos 7 días</h2>
           <a href="materia.html#calendario" style="font-weight: 600; font-size: 15px">Ver calendario completo</a>
         </div>
+        <sc-if value="{{ semanaVacia }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #555">No hay clases ni entregas en los próximos 7 días.</p></sc-if>
         <sc-for list="{{ semana }}" as="c" hint-placeholder-count="4">
           <div style="display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #E8DFCC; flex-wrap: wrap">
             <div style="width: 64px; text-align: center; flex-shrink: 0">
@@ -108,14 +120,16 @@ a{color:#1D3623}a:hover{color:#444}
       </div>
       <div class="card" style="flex: 1 1 300px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
         <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Materiales nuevos</h2>
+        <sc-if value="{{ sinNuevos }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; color: #555">Todavía no hay materiales.</p></sc-if>
         <sc-for list="{{ nuevos }}" as="n" hint-placeholder-count="4">
-          <a href="materia.html#materiales" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 10px 0; border-top: 1px solid #E8DFCC; min-height: 44px">
+          <a href="{{ n.href }}" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 10px 0; border-top: 1px solid #E8DFCC; min-height: 44px">
             <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 10px; background: #F2E9D8; display: flex; align-items: center; justify-content: center; color: #111">{{ n.tipo }}</span>
             <span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px; color: #111">{{ n.nombre }}</span><span style="font-size: 13px; color: #555">{{ n.donde }}</span></span>
           </a>
         </sc-for>
       </div>
     </section>
+    </sc-if>
   </main>
 
   <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
@@ -128,29 +142,31 @@ a{color:#1D3623}a:hover{color:#444}
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1230}}'>
 class Component extends DCLogic {
+  constructor(props) { super(props); PYP.conectar(this); }
   renderVals() {
-    const materias = [
-      { sigla: 'M1', nombre: '[Materia 1]', docente: '[Nombre del docente]', dias: 'Mar y Jue · 18:00', avance: 'Clase 7 de 16', materiales: '21 materiales', pct: '44%' },
-      { sigla: 'M2', nombre: '[Materia 2]', docente: '[Nombre del docente]', dias: 'Lun y Mié · 19:00', avance: 'Clase 6 de 16', materiales: '15 materiales', pct: '38%' },
-      { sigla: 'M3', nombre: '[Materia 3]', docente: '[Nombre del docente]', dias: 'Vie · 17:00', avance: 'Clase 3 de 8', materiales: '9 materiales', pct: '38%' },
-      { sigla: 'M4', nombre: '[Materia 4]', docente: '[Nombre del docente]', dias: 'Sáb · 10:00', avance: 'Clase 3 de 8', materiales: '7 materiales', pct: '38%' }
-    ];
-    const semana = [
-      { dia: 'Mar', num: '22', titulo: '[Materia 1] · Clase 8', detalle: 'En vivo 18:00 · Google Meet', estado: 'En vivo', bg: '#809D71' },
-      { dia: 'Mié', num: '23', titulo: '[Materia 2] · Clase 7', detalle: 'En vivo 19:00 · Google Meet', estado: 'En vivo', bg: '#809D71' },
-      { dia: 'Vie', num: '25', titulo: 'Sin clases', detalle: 'Feriado', estado: 'Libre', bg: '#E8DFCC' },
-      { dia: 'Sáb', num: '26', titulo: '[Materia 4] · Entrega del trabajo 1', detalle: 'Se sube por link en la clase 3', estado: 'Entrega', bg: '#E3D6B8' }
-    ];
-    const nuevos = [
-      { tipo: 'VIDEO', nombre: 'Grabación · Clase 7', donde: '[Materia 1] · YouTube no listado' },
-      { tipo: 'PDF', nombre: 'Guía de ejercicios 3', donde: '[Materia 1] · Google Drive' },
-      { tipo: 'PPT', nombre: 'Presentación · Clase 6', donde: '[Materia 2] · Google Drive' },
-      { tipo: 'LINK', nombre: 'Formulario de la tarea 2', donde: '[Materia 3] · Google Forms' }
-    ];
-    return { materias, semana, nuevos };
+    const d = this.state.datos, v = PYP.base(this);
+    v.hoy = PYP.hoyLargo();
+    const ses = this.state.sesion;
+    v.saludo = ses && ses.perfil ? 'Hola, ' + ses.perfil.nombre.split(' ')[0] : 'Hola';
+    if (!d) return v;
+    const c = d.proxima;
+    v.hayProxima = !!c; v.sinProxima = !c;
+    if (c) v.p = {
+      cuando: PYP.cuando(c), etiqueta: c.cuando <= PYP.ahora() && c.hora ? 'EN VIVO AHORA' : 'PRÓXIMA CLASE EN VIVO',
+      materia: c.materia.nombre, n: c.n, tema: c.tema, docente: c.materia.docente, vivo: c.vivo, conLink: !!c.vivo,
+      href: c.materia.href + '&c=' + encodeURIComponent(c.n) + '#materiales'
+    };
+    v.materias = d.materias; v.semana = d.semana; v.semanaVacia = !d.semana.length; v.nuevos = d.nuevos; v.sinNuevos = !d.nuevos.length;
+    return v;
   }
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
 <script src="dc.js"></script>
 </body>
 </html>

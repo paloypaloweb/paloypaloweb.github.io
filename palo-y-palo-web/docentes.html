@@ -15,7 +15,8 @@
 body{margin:0;background:#F2E9D8}
 a{color:#1D3623}a:hover{color:#444}
 .nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
-.nav a:hover{background:#375B2B;color:#fff}
+.nav button{color:#fff;background:transparent;border:1px solid #809D71;padding:10px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:15px;min-height:44px;cursor:pointer}
+.nav a:hover,.nav button:hover{background:#375B2B;color:#fff}
 .card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
 .btn:hover{filter:brightness(0.95)}
@@ -31,6 +32,8 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html" style="background: #375B2B">Docentes</a>
         <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>
     </div>
   </header>
@@ -40,99 +43,51 @@ a{color:#1D3623}a:hover{color:#444}
       <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">Nuestros docentes</h1>
       <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444; max-width: 640px">Conoce a quién da cada materia, cuándo son sus clases en vivo y cómo contactarlo para dudas.</p>
     </section>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 20px">
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando el contenido…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar el contenido. Revisa tu conexión y recarga la página.</p></sc-if>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 20px">
+      <sc-for list="{{ docentes }}" as="d" hint-placeholder-count="4">
       <article class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
         <div style="display: flex; gap: 16px; align-items: center">
-          <div data-picture-slot style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px">Foto</div>
+          <sc-if value="{{ d.conFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ d.foto }}" alt="" style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; object-fit: cover"></sc-if>
+          <sc-if value="{{ d.sinFoto }}" hint-placeholder-val="{{ true }}"><div style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div></sc-if>
           <div style="display: flex; flex-direction: column; gap: 4px">
-            <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">[Nombre del docente 1]</h2>
-            <span style="font-size: 14px; color: #555">[Título o especialidad]</span>
-            <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #809D71">[Materia 1]</span>
+            <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">{{ d.nombre }}</h2>
+            <span style="font-size: 14px; color: #555">{{ d.especialidad }}</span>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ d.materias }}" as="m" hint-placeholder-count="1"><span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #809D71">{{ m.nombre }}</span></sc-for></span>
           </div>
         </div>
-        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #444">[Breve presentación del docente: experiencia, cómo da sus clases y qué puede esperar el estudiante.]</p>
+        <sc-if value="{{ d.conPresentacion }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #444">{{ d.presentacion }}</p></sc-if>
+        <sc-if value="{{ d.conFormacion }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">Formación</h3>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #444; white-space: pre-line">{{ d.formacion }}</p>
+        </div></sc-if>
+        <sc-if value="{{ d.conExperiencia }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">Experiencia</h3>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #444; white-space: pre-line">{{ d.experiencia }}</p>
+        </div></sc-if>
         <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; border-top: 1px solid #E8DFCC; padding-top: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases en vivo</span><strong>Mar y Jue · 18:00</strong></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Horario de consultas</span><strong>[día y hora]</strong></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases en vivo</span><strong>{{ d.dias }}</strong></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Horario de consultas</span><strong>{{ d.consultas }}</strong></div>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
-          <a class="btn" href="materia.html" style="background: #1D3623; color: #fff">Ver sus clases</a>
-          <a class="btn" href="https://wa.me/" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">
+          <a class="btn" href="{{ d.href }}" style="background: #1D3623; color: #fff">Ver sus clases</a>
+          <sc-if value="{{ d.conWhatsapp }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ d.whatsapp }}" target="_blank" rel="noopener" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
-            Escribir por WhatsApp</a>
+            Escribir por WhatsApp</a></sc-if>
         </div>
       </article>
-      <article class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
-        <div style="display: flex; gap: 16px; align-items: center">
-          <div data-picture-slot style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px">Foto</div>
-          <div style="display: flex; flex-direction: column; gap: 4px">
-            <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">[Nombre del docente 2]</h2>
-            <span style="font-size: 14px; color: #555">[Título o especialidad]</span>
-            <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #809D71">[Materia 2]</span>
-          </div>
-        </div>
-        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #444">[Breve presentación del docente: experiencia, cómo da sus clases y qué puede esperar el estudiante.]</p>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; border-top: 1px solid #E8DFCC; padding-top: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases en vivo</span><strong>Lun y Mié · 19:00</strong></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Horario de consultas</span><strong>[día y hora]</strong></div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
-          <a class="btn" href="materia.html" style="background: #1D3623; color: #fff">Ver sus clases</a>
-          <a class="btn" href="https://wa.me/" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
-            Escribir por WhatsApp</a>
-        </div>
-      </article>
-      <article class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
-        <div style="display: flex; gap: 16px; align-items: center">
-          <div data-picture-slot style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px">Foto</div>
-          <div style="display: flex; flex-direction: column; gap: 4px">
-            <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">[Nombre del docente 3]</h2>
-            <span style="font-size: 14px; color: #555">[Título o especialidad]</span>
-            <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #809D71">[Materia 3]</span>
-          </div>
-        </div>
-        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #444">[Breve presentación del docente: experiencia, cómo da sus clases y qué puede esperar el estudiante.]</p>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; border-top: 1px solid #E8DFCC; padding-top: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases en vivo</span><strong>Vie · 17:00</strong></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Horario de consultas</span><strong>[día y hora]</strong></div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
-          <a class="btn" href="materia.html" style="background: #1D3623; color: #fff">Ver sus clases</a>
-          <a class="btn" href="https://wa.me/" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
-            Escribir por WhatsApp</a>
-        </div>
-      </article>
-      <article class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
-        <div style="display: flex; gap: 16px; align-items: center">
-          <div data-picture-slot style="width: 88px; height: 88px; border-radius: 50%; background: #DDD3BF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px">Foto</div>
-          <div style="display: flex; flex-direction: column; gap: 4px">
-            <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">[Nombre del docente 4]</h2>
-            <span style="font-size: 14px; color: #555">[Título o especialidad]</span>
-            <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: #809D71">[Materia 4]</span>
-          </div>
-        </div>
-        <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #444">[Breve presentación del docente: experiencia, cómo da sus clases y qué puede esperar el estudiante.]</p>
-        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; border-top: 1px solid #E8DFCC; padding-top: 14px">
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases en vivo</span><strong>Sáb · 10:00</strong></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Horario de consultas</span><strong>[día y hora]</strong></div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
-          <a class="btn" href="materia.html" style="background: #1D3623; color: #fff">Ver sus clases</a>
-          <a class="btn" href="https://wa.me/" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg>
-            Escribir por WhatsApp</a>
-        </div>
-      </article>
+      </sc-for>
     </div>
+    <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}">
     <section style="background: #1D3623; color: #fff; border-radius: 20px; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
       <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 6px">
-        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">¿Eres docente de Palo &amp; Palo?</h2>
-        <p style="margin: 0; font-size: 15px; color: #ccc; line-height: 1.5">Sube tus materiales pegando el link de Google Drive en la clase que corresponde y cambia el link de tu clase en vivo cuando lo necesites.</p>
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Contenido de las clases</h2>
+        <p style="margin: 0; font-size: 15px; color: #ccc; line-height: 1.5">Agrega materiales, clases y links en la hoja de contenido. Después, publícalos desde Administrar.</p>
       </div>
-      <a class="btn" href="https://docs.google.com/forms/" style="background: #809D71; color: #111">Subir material de una clase</a>
+      <a class="btn" href="{{ hoja }}" target="_blank" rel="noopener" style="background: #809D71; color: #111">Abrir la hoja de contenido</a>
     </section>
+    </sc-if>
   </main>
 
   <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
@@ -145,9 +100,20 @@ a{color:#1D3623}a:hover{color:#444}
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1230}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  constructor(props) { super(props); PYP.conectar(this); }
+  renderVals() {
+    const v = PYP.base(this), d = this.state.datos;
+    v.hoja = PYP.hoja; v.docentes = d ? d.docentes : [];
+    return v;
+  }
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
 <script src="dc.js"></script>
 </body>
 </html>

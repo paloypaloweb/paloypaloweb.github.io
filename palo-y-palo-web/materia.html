@@ -15,7 +15,8 @@
 body{margin:0;background:#F2E9D8}
 a{color:#1D3623}a:hover{color:#444}
 .nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
-.nav a:hover{background:#375B2B;color:#fff}
+.nav button{color:#fff;background:transparent;border:1px solid #809D71;padding:10px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:15px;min-height:44px;cursor:pointer}
+.nav a:hover,.nav button:hover{background:#375B2B;color:#fff}
 .card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
 .btn:hover{filter:brightness(0.95)}
@@ -31,6 +32,8 @@ a{color:#1D3623}a:hover{color:#444}
         <a href="materia.html#calendario">Calendario</a>
         <a href="docentes.html">Docentes</a>
         <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <button type="button" onClick="{{ salir }}">Salir</button>
       </nav>
     </div>
   </header>
@@ -38,33 +41,47 @@ a{color:#1D3623}a:hover{color:#444}
   <main style="max-width: 1200px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 32px">
     <a href="index.html" style="font-size: 15px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Mis materias</a>
-    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; margin-top: -16px">
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando el contenido…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar el contenido. Revisa tu conexión y recarga la página.</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ variasMaterias }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Elegir materia" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -16px">
+      <sc-for list="{{ materias }}" as="x" hint-placeholder-count="4">
+        <a href="{{ x.href }}" aria-current="{{ x.actual }}" class="btn" style="background: {{ x.bg }}; color: {{ x.fg }}; border: 1px solid #DDD3BF">{{ x.nombre }}</a>
+      </sc-for>
+    </nav>
+    </sc-if>
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
       <div style="flex: 2 1 520px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; gap: 14px">
-          <span style="width: 56px; height: 56px; border-radius: 14px; background: #1D3623; color: #809D71; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">M1</span>
-          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">[Materia 1]</h1>
+          <span style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; background: #1D3623; color: #809D71; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">{{ m.sigla }}</span>
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">{{ m.nombre }}</h1>
         </div>
-        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444; max-width: 620px">[Descripción breve de la materia: de qué trata y qué va a aprender el estudiante.]</p>
+        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444; max-width: 620px">{{ m.descripcion }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
-          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">Martes y jueves · 18:00</span>
-          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">16 clases</span>
-          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">Clase 7 de 16 completada</span>
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">{{ m.dias }}</span>
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">{{ totalClases }}</span>
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">{{ dadas }}</span>
         </div>
       </div>
       <a href="docentes.html" class="card" style="flex: 1 1 300px; padding: 20px; display: flex; gap: 16px; align-items: center; text-decoration: none; color: #111">
         <span style="width: 64px; height: 64px; border-radius: 50%; background: #DDD3BF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
-        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #555; font-weight: 600">DOCENTE</span><span style="font-weight: 700; font-size: 18px">[Nombre del docente]</span><span style="font-size: 14px; color: #444; text-decoration: underline">Ver perfil</span></span>
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #555; font-weight: 600">DOCENTE</span><span style="font-weight: 700; font-size: 18px">{{ m.docente }}</span><span style="font-size: 14px; color: #444; text-decoration: underline">Ver perfil</span></span>
       </a>
     </section>
 
     <section id="calendario" class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
-        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">Calendario de clases · Diciembre 2026</h2>
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">Calendario · {{ mes }}</h2>
         <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #444">
-          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D3623"></span>Clase dada (con grabación)</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D3623"></span>Clase dada</span>
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #809D71"></span>Próxima en vivo</span>
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px solid #375B2B; box-sizing: border-box"></span>Programada</span>
         </div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="btn" onClick="{{ mesAntes }}" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF; cursor: pointer; font-family: inherit">Mes anterior</button>
+        <button type="button" class="btn" onClick="{{ mesDespues }}" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF; cursor: pointer; font-family: inherit">Mes siguiente</button>
       </div>
       <div style="overflow-x: auto">
         <div style="display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 6px; min-width: 620px">
@@ -108,16 +125,27 @@ a{color:#1D3623}a:hover{color:#444}
             <div style="border-top: 1px solid #E8DFCC; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px">
               <sc-if value="{{ k.enVivo }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #1D3623; color: #fff; border-radius: 12px; padding: 14px 16px">
-                  <span style="font-size: 15px">Clase en vivo: {{ k.fecha }} · 18:00. El link se activa 10 minutos antes.</span>
-                  <a class="btn" href="https://meet.google.com/" style="background: #809D71; color: #111">Entrar a la clase en vivo</a>
+                  <span style="font-size: 15px">Clase en vivo: {{ k.cuando }}</span>
+                  <sc-if value="{{ k.conVivo }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.vivo }}" target="_blank" rel="noopener" style="background: #809D71; color: #111">Entrar a la clase en vivo</a></sc-if>
                 </div>
+              </sc-if>
+              <sc-if value="{{ k.conContenidos }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #444; white-space: pre-line">{{ k.contenidos }}</p>
               </sc-if>
               <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px">
                 <sc-for list="{{ k.materiales }}" as="m" hint-placeholder-count="4">
-                  <a href="https://drive.google.com/" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
+                  <sc-if value="{{ m.conLink }}" hint-placeholder-val="{{ true }}">
+                  <a href="{{ m.url }}" target="_blank" rel="noopener" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
                     <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 10px; background: {{ m.bg }}; color: {{ m.fg }}; display: flex; align-items: center; justify-content: center">{{ m.tipo }}</span>
                     <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; color: #111">{{ m.nombre }}</span><span style="font-size: 13px; color: #555">{{ m.donde }}</span></span>
                   </a>
+                  </sc-if>
+                  <sc-if value="{{ m.sinLink }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
+                    <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 10px; background: {{ m.bg }}; color: {{ m.fg }}; display: flex; align-items: center; justify-content: center">{{ m.tipo }}</span>
+                    <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; color: #111">{{ m.nombre }}</span><span style="font-size: 13px; color: #555">{{ m.donde }}</span></span>
+                  </div>
+                  </sc-if>
                 </sc-for>
               </div>
             </div>
@@ -125,6 +153,7 @@ a{color:#1D3623}a:hover{color:#444}
         </div>
       </sc-for>
     </section>
+    </sc-if>
   </main>
 
   <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
@@ -137,49 +166,76 @@ a{color:#1D3623}a:hover{color:#444}
 </template>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2120}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { sel: 7 }; }
+  constructor(props) {
+    super(props);
+    const q = new URLSearchParams(location.search);
+    this.codigo = q.get('m') || '';
+    this.state = { sel: q.get('c'), mes: 0 };
+    PYP.conectar(this);
+  }
   renderVals() {
-    const sel = this.state.sel;
-    const hoy = 21;
-    const fechasClase = { 1: 2, 3: 3, 8: 4, 10: 5, 15: 6, 17: 7, 22: 8, 29: 9 };
-    const celdas = [{ vacio: true, num: '', label: '', bg: 'transparent' }];
-    for (let d = 1; d <= 31; d++) {
-      const n = fechasClase[d];
-      if (n) {
-        const pasada = d < hoy, proxima = d === 22;
-        celdas.push({ clase: true, num: d, label: 'Clase ' + n, sub: pasada ? 'Grabación' : '18:00 en vivo',
-          bg: pasada ? '#1D3623' : proxima ? '#809D71' : '#FBF7EF', fg: pasada ? '#fff' : '#111',
-          border: pasada || proxima ? '0' : '2px solid #375B2B', ring: sel === n ? '3px solid #375B2B' : 'none', sel: sel === n ? 'true' : 'false',
-          pick: () => this.setState({ sel: n }) });
+    const v = PYP.base(this), d = this.state.datos;
+    if (!d) return v;
+    const m = d.materias.find(x => x.codigo.toLowerCase() === this.codigo.toLowerCase()) || d.materias[0];
+    if (!m) return { listo: false, cargando: false, error: true };
+    const ahora = PYP.ahora();
+    // Sin elección del estudiante se abre la última clase dada; '' es "todas cerradas"
+    const dadas = m.clases.filter(c => c.pasada), ultima = dadas[dadas.length - 1] || m.clases[0];
+    const sel = this.state.sel == null ? (ultima ? ultima.n : '') : this.state.sel;
+    v.m = m;
+    v.materias = d.materias.map(x => ({ nombre: x.nombre, href: x.href, actual: x === m ? 'page' : 'false', bg: x === m ? '#1D3623' : '#FBF7EF', fg: x === m ? '#fff' : '#111' }));
+    v.variasMaterias = d.materias.length > 1;
+    v.totalClases = PYP.cuantos(m.total, 'clase', 'clases');
+    v.dadas = PYP.cuantos(m.dadas, 'clase dada', 'clases dadas') + ' de ' + m.total;
+
+    const mes = new Date(ahora.getFullYear(), ahora.getMonth() + this.state.mes, 1);
+    const nombreMes = PYP.MESES[mes.getMonth()];
+    v.mes = nombreMes[0].toUpperCase() + nombreMes.slice(1) + ' ' + mes.getFullYear();
+    v.mesAntes = () => this.setState({ mes: this.state.mes - 1 });
+    v.mesDespues = () => this.setState({ mes: this.state.mes + 1 });
+    v.diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const hueco = { vacio: true, num: '', label: '', bg: 'transparent' };
+    const celdas = Array((mes.getDay() + 6) % 7).fill(hueco);
+    const ultimoDia = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+    for (let i = 1; i <= ultimoDia; i++) {
+      const f = new Date(mes.getFullYear(), mes.getMonth(), i);
+      const hoy = PYP.mismoDia(f, ahora);
+      const delDia = m.clases.filter(c => c.cuando && PYP.mismoDia(c.cuando, f));
+      if (delDia.length) {
+        const c = delDia.find(x => !x.pasada) || delDia[0], elegida = delDia.some(x => x.n === sel);
+        celdas.push({ clase: true, num: i, label: 'Clase ' + delDia.map(x => x.n).join(' y '),
+          sub: c.pasada ? (c.grabada ? 'Grabación' : 'Clase dada') : (c.hora ? c.hora + ' en vivo' : 'Hora por confirmar'),
+          bg: c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#FBF7EF', fg: c.pasada ? '#fff' : '#111',
+          border: c.pasada || c.proxima ? '0' : '2px solid #375B2B', ring: elegida ? '3px solid #375B2B' : 'none', sel: String(elegida),
+          pick: () => this.setState({ sel: c.n }) });
       } else {
-        const fer = d === 24 || d === 25 || d === 31;
-        celdas.push({ vacio: true, num: d, label: fer ? 'Feriado' : (d === hoy ? 'Hoy' : ''), bg: d === hoy ? '#E3D6B8' : '#EDE3D0' });
+        const fer = d.feriados.find(x => PYP.mismoDia(x.cuando, f));
+        celdas.push({ vacio: true, num: i, label: fer ? fer.motivo : hoy ? 'Hoy' : '', bg: hoy ? '#E3D6B8' : '#EDE3D0' });
       }
     }
-    while (celdas.length % 7) celdas.push({ vacio: true, num: '', label: '', bg: 'transparent' });
-    const fechas = { 1: '26 nov', 2: '1 dic', 3: '3 dic', 4: '8 dic', 5: '10 dic', 6: '15 dic', 7: '17 dic', 8: '22 dic', 9: '29 dic' };
-    const T = { VIDEO: ['#1D3623', '#F2E9D8'], PDF: ['#EAD5BE', '#111'], PPT: ['#D9E2C8', '#111'], LINK: ['#E3D6B8', '#111'] };
-    const mat = (tipo, nombre, donde) => ({ tipo, nombre, donde, bg: T[tipo][0], fg: T[tipo][1] });
-    const clases = [];
-    for (let n = 9; n >= 1; n--) {
-      const pasada = n <= 7, prox = n === 8;
-      const materiales = pasada ? [
-        mat('VIDEO', 'Grabación de la clase ' + n, 'YouTube no listado'),
-        mat('PPT', 'Presentación de la clase', 'Google Drive'),
-        mat('PDF', 'Guía de lectura ' + n, 'Google Drive'),
-        mat('LINK', 'Tarea ' + n + ' (entrega)', 'Google Forms')
-      ] : prox ? [ mat('PDF', 'Lectura previa', 'Google Drive') ] : [];
-      clases.push({ n, tema: '[Tema de la clase ' + n + ']', fecha: fechas[n],
-        estado: pasada ? 'Grabada' : prox ? 'Próxima en vivo' : 'Programada',
-        estadoBg: pasada ? '#1D3623' : prox ? '#809D71' : '#E8DFCC', estadoFg: pasada ? '#fff' : '#111',
-        cuenta: materiales.length ? materiales.length + ' materiales' : 'Aún sin material',
-        abierta: sel === n, enVivo: prox, borde: sel === n ? '#375B2B' : '#DDD3BF', materiales,
-        pick: () => this.setState({ sel: sel === n ? 0 : n }) });
-    }
-    return { diasSemana: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], celdas, clases };
+    while (celdas.length % 7) celdas.push(hueco);
+    v.celdas = celdas;
+
+    // Lo más reciente arriba; si el curso no empezó, en el orden del programa
+    v.clases = (m.dadas ? m.clases.slice().reverse() : m.clases).map(c => ({
+      n: c.n, tema: c.tema, fecha: c.cuando ? PYP.corta(c.cuando) : 'Fecha por confirmar', cuando: c.cuando ? PYP.cuando(c) : '',
+      estado: c.pasada ? (c.grabada ? 'Grabada' : 'Clase dada') : c.proxima ? 'Próxima en vivo' : c.cuando ? 'Programada' : 'Por programar',
+      estadoBg: c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#E8DFCC', estadoFg: c.pasada ? '#fff' : '#111',
+      cuenta: c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
+      abierta: c.n === sel, enVivo: !!c.proxima, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',
+      contenidos: c.contenidos, conContenidos: !!c.contenidos,
+      materiales: c.materiales, pick: () => this.setState({ sel: c.n === sel ? '' : c.n })
+    }));
+    return v;
   }
 }
 </script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
 <script src="dc.js"></script>
 </body>
 </html>
