@@ -92,14 +92,15 @@ blockquote{margin:36px 0 0;font:700 clamp(24px,2.7vw,34px)/1.22 Montserrat,Arial
 .pagos div+div{background:var(--medio)}.pagos h3{grid-column:1/-1;font:500 17px/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
 .pagos p{display:flex;align-items:center;gap:16px;font:800 clamp(23px,2.2vw,28px)/1.15 Montserrat,Arial,sans-serif}
 .pagos img{flex:none;width:68px;height:68px;padding:12px;border-radius:14px;background:#fff}.pagos img[src*=western]{background:#000}.pagos img[src*=mercado]{padding:6px}
-.media{background:var(--oscuro);color:var(--crema)}
-.media .cab p{font-size:19px;margin-top:18px;color:#D5DCC9;max-width:52ch}
+.media{background:var(--medio);color:var(--crema)}
+.media .btn.sec:hover{background:var(--oscuro)}
+.media .cab p{font-size:19px;margin-top:18px;color:#E3E7DA;max-width:52ch}
 .rep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .rep a{display:block;color:inherit;text-decoration:none;height:100%}
-.rep .tapa{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--medio)}.rep img{width:100%;height:100%;object-fit:cover}
+.rep .tapa{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--oscuro)}.rep img{width:100%;height:100%;object-fit:cover}
 .rep .tapa svg{position:absolute;right:10px;top:10px;width:40px;height:40px}.rep a:hover circle{fill:#fff}.rep a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .rep .dur{position:absolute;right:10px;bottom:10px;background:var(--oscuro);color:var(--crema);font-size:14px;font-weight:600;line-height:1;padding:6px 8px;border-radius:6px}
-.rep small{display:block;margin-top:14px;font-size:15px;color:#B4C6A9}.rep strong{display:block;font:700 19px/1.25 Montserrat,Arial,sans-serif;margin:2px 0 6px}.rep .txt>span{display:block;font-size:16px;line-height:1.45;color:#D5DCC9}
+.rep small{display:block;margin-top:14px;font-size:15px;color:#CFDBC6}.rep strong{display:block;font:700 19px/1.25 Montserrat,Arial,sans-serif;margin:2px 0 6px}.rep .txt>span{display:block;font-size:16px;line-height:1.45;color:#E3E7DA}
 dialog{width:min(960px,calc(100vw - 32px));max-width:none;border:0;border-radius:16px;padding:20px;background:var(--oscuro);color:var(--crema)}dialog::backdrop{background:rgb(10 18 12/.8)}
 .vcab{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.vcab button{flex:none;font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--crema);color:var(--oscuro);cursor:pointer}
 .vid{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.vid iframe{width:100%;height:100%;border:0;display:block}#vy{display:inline-block;margin-top:14px;color:var(--crema)}
@@ -149,7 +150,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 <body>
 <header><div class="in">
   <a href="#inicio" aria-label="Palo &amp; Palo, inicio"><img src="promo/logo-claro.png" alt="Palo &amp; Palo" width="66" height="52"></a>
-  <nav aria-label="Principal"><div class="tabs"><a href="#curso">Curso</a><a href="#clases">Cómo son las clases</a><a href="#docente">Docente</a><a href="#nosotros">Nosotros</a><a href="#media">Palo &amp; Palo Media</a><a href="#pagos">Pagos</a><a href="#preguntas">Preguntas</a></div><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Soy estudiante</a></nav>
+  <nav aria-label="Principal"><div class="tabs"><a href="#curso">Curso</a><a href="#clases">Cómo son las clases</a><a href="#media">Palo &amp; Palo Media</a><a href="#docente">Docente</a><a href="#pagos">Pagos</a><a href="#nosotros">Nosotros</a><a href="#preguntas">Preguntas</a></div><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Soy estudiante</a></nav>
 </div></header>
 
 <main>
@@ -191,6 +192,15 @@ header .in{flex-wrap:wrap}nav{display:contents}
   </div>
 </div></section>
 
+<section class="band media" id="media"><div class="in">
+  <div class="cab"><div><h2>Palo&nbsp;&amp;&nbsp;Palo Media</h2>
+  <p>Nuestro canal de entrevistas con profesionales del fútbol. Conversamos sobre su recorrido, su trabajo y lo que aprendieron dentro y fuera de la cancha.</p></div>
+  <div class="fila" id="canales"></div></div>
+  <ul class="rep" id="rep"></ul>
+</div></section>
+
+<dialog id="visor" aria-labelledby="vt"><div class="vcab"><h3 id="vt"></h3><button type="button" id="vx">Cerrar</button></div><div class="vid" id="vid"></div><a id="vy" target="_blank" rel="noopener">Abrir en YouTube</a></dialog>
+
 <section class="band" id="docente"><div class="in">
   <div class="doc">
     <div class="foto"><img src="promo/hernan.webp" alt="Retrato de Hernán Ancasi Alaniz"></div>
@@ -201,6 +211,15 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <div class="cv">
     <div><h3>Experiencia en campo</h3><ul id="campo"></ul></div>
     <div><h3>Formación</h3><ul id="formacion"></ul><h3>Docencia</h3><ul id="docencia"></ul></div>
+  </div>
+</div></section>
+
+<section class="band claro" id="pagos"><div class="in">
+  <h2>Formas de pago</h2>
+  <p class="lead">Puedes pagar desde Argentina o desde el exterior. Te pasamos los datos al coordinar tu inscripción.</p>
+  <div class="pagos">
+    <div><h3>Desde Argentina</h3><p><img src="promo/pagos/mercadopago.svg" alt="" width="68" height="68">Mercado Pago</p></div>
+    <div><h3>Desde otros países</h3><p><img src="promo/pagos/paypal.svg" alt="" width="68" height="68">PayPal</p><p><img src="promo/pagos/westernunion.svg" alt="" width="68" height="68">Western Union</p></div>
   </div>
 </div></section>
 
@@ -236,24 +255,6 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <div class="cv">
     <div><h3>Experiencia</h3><ul id="scampo"></ul></div>
     <div><h3>Formación</h3><ul id="sformacion"></ul></div>
-  </div>
-</div></section>
-
-<section class="band media" id="media"><div class="in">
-  <div class="cab"><div><h2>Palo&nbsp;&amp;&nbsp;Palo Media</h2>
-  <p>Nuestro canal de entrevistas con profesionales del fútbol. Conversamos sobre su recorrido, su trabajo y lo que aprendieron dentro y fuera de la cancha.</p></div>
-  <div class="fila" id="canales"></div></div>
-  <ul class="rep" id="rep"></ul>
-</div></section>
-
-<dialog id="visor" aria-labelledby="vt"><div class="vcab"><h3 id="vt"></h3><button type="button" id="vx">Cerrar</button></div><div class="vid" id="vid"></div><a id="vy" target="_blank" rel="noopener">Abrir en YouTube</a></dialog>
-
-<section class="band" id="pagos"><div class="in">
-  <h2>Formas de pago</h2>
-  <p class="lead">Puedes pagar desde Argentina o desde el exterior. Te pasamos los datos al coordinar tu inscripción.</p>
-  <div class="pagos">
-    <div><h3>Desde Argentina</h3><p><img src="promo/pagos/mercadopago.svg" alt="" width="68" height="68">Mercado Pago</p></div>
-    <div><h3>Desde otros países</h3><p><img src="promo/pagos/paypal.svg" alt="" width="68" height="68">PayPal</p><p><img src="promo/pagos/westernunion.svg" alt="" width="68" height="68">Western Union</p></div>
   </div>
 </div></section>
 
