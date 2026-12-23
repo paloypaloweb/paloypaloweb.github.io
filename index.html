@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Palo &amp; Palo Academy</title>
+<meta name="claude:search" content="Página pública para promocionar los cursos de Palo &amp; Palo Academy. Presenta el curso online en vivo de preparación física aplicada al fútbol, sus cuatro módulos, cómo es cada clase, el docente con su trayectoria, quiénes son, su canal de entrevistas Palo &amp; Palo Media, las formas de pago y el contacto para inscribirse. Verde oscuro y crema, con un arco de fútbol ilustrado. Landing page, sitio promocional.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cursos online y en vivo de preparación física aplicada al fútbol y otros deportes. Cuatro semanas, clases individuales de 60 minutos.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Palo &amp; Palo Academy: preparación física, en vivo y online">
+<meta property="og:description" content="Curso de cuatro semanas aplicado al fútbol y otros deportes. Clases individuales de 60 minutos.">
+<meta property="og:url" content="https://paloypaloweb.github.io/">
+<link rel="canonical" href="https://paloypaloweb.github.io/">
+<meta property="og:image" content="https://paloypaloweb.github.io/promo/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="promo/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--crema:#F2E9D8;--papel:#FBF7EF;--oscuro:#1D3623;--medio:#375B2B;--salvia:#809D71;--tinta:#16201A;--suave:#4A554C}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--crema);color:var(--tinta);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,"Arial Black",Arial,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}img,svg{display:block;max-width:100%}
+a{color:var(--medio)}
+:focus-visible{outline:3px solid var(--salvia);outline-offset:3px;border-radius:6px}
+.band{padding:clamp(56px,7vw,104px) max(5vw,20px)}
+.in{max-width:1200px;margin:auto}
+.lead{font-size:19px;color:var(--suave);max-width:60ch;margin-top:18px}
+
+header{position:sticky;top:0;z-index:5;background:var(--oscuro);padding:8px max(5vw,20px)}
+header .in{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header img{height:52px;width:auto}
+nav,.tabs{display:flex;align-items:center;gap:4px}
+nav a{color:var(--crema);text-decoration:none;font-weight:500;font-size:16px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px}
+nav a:hover{background:var(--medio)}
+nav .est{border:1px solid var(--salvia);margin-left:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;font-weight:600;font-size:17px;text-decoration:none;background:var(--crema);color:var(--oscuro)}
+.btn:hover{background:#fff}
+.btn.sec{background:none;color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--salvia)}.btn.sec:hover{background:var(--medio)}
+.btn.osc{background:var(--oscuro);color:var(--crema)}.btn.osc:hover{background:var(--medio)}
+.fila{display:flex;flex-wrap:wrap;gap:12px}
+
+.hero{position:relative;padding-inline:max(5vw,20px);background:var(--oscuro);color:var(--crema);overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;min-height:680px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px;padding-block:48px 168px}
+.hero h1{font-size:clamp(36px,4.9vw,62px);max-width:11.5em;width:min(100%,560px)}
+.hero p{font-size:19px;max-width:440px;color:#E3DCC9}
+
+.datos{background:var(--medio);color:var(--crema);padding:26px max(5vw,20px)}
+.datos dl{margin:auto;max-width:1200px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.datos div{display:flex;flex-direction:column}
+.datos dt{order:2;font-size:16px;color:#E3E8D6}.datos dd{margin:0;font:800 clamp(24px,2.7vw,34px)/1.15 Montserrat,Arial,sans-serif}
+
+.cab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;margin-bottom:44px}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mods article{background:var(--papel);border-radius:16px;padding:clamp(22px,2.6vw,34px);display:flex;flex-direction:column;gap:14px}
+.sem{color:var(--medio);font-weight:600}
+.mods ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--suave)}.mods li::marker{color:var(--salvia)}
+.apl{margin-top:auto;padding-top:16px;border-top:1px solid #DDD3BF;font-size:16px}
+
+.clase{background:var(--oscuro);color:var(--crema)}.clase .lead{color:#D5DCC9}
+.min{display:grid;grid-template-columns:10fr 35fr 15fr;gap:6px;margin:44px 0 56px}
+.min div{padding:20px;border-radius:10px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;color:var(--oscuro);background:var(--salvia)}
+.min div:nth-child(2){background:var(--crema)}
+.min b{font:800 clamp(24px,3vw,40px)/1 Montserrat,Arial,sans-serif}.min span{font-weight:500;font-size:16px;line-height:1.35}
+.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.rec p{margin-top:8px;color:#D5DCC9}
+
+.doc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,88px);align-items:center}
+.foto{background:var(--salvia);border-radius:16px;overflow:hidden;padding:36px 20px 0}.foto img{width:100%;height:auto}.foto.borde{padding:28px 0 0}
+.claro{background:var(--papel)}
+.doc .rol{font-weight:600;color:var(--medio);margin:10px 0 18px}.doc p+p{margin-top:14px}
+.cv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(32px,6vw,88px);margin-top:56px}
+.cv ul{list-style:none;margin:12px 0 0;padding:0}.cv ul+h3{margin-top:36px}
+.cv li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid #D3C8B2;line-height:1.4}
+.cv li span{grid-column:1;color:var(--suave);font-size:16px}.cv time{color:var(--medio);font-weight:600;font-size:16px;text-align:right}
+.nos{background:var(--medio);color:var(--crema);padding-bottom:0}
+.nos .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:end}
+.nos .in>div{padding-bottom:clamp(56px,7vw,104px)}.nos p{font-size:19px;margin-top:18px;max-width:56ch}
+.nos img{width:auto;max-height:600px;margin:0 auto}
+blockquote{margin:36px 0 0;font:700 clamp(24px,2.7vw,34px)/1.22 Montserrat,Arial,sans-serif;text-wrap:balance}
+.equipo{display:flex;flex-wrap:wrap;gap:0 48px;margin-top:10px}.equipo strong{display:block}
+.pagos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px;margin-top:40px}
+.pagos div{background:var(--oscuro);color:var(--crema);border-radius:16px;padding:clamp(22px,2.6vw,34px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 20px;align-content:space-between}
+.pagos div+div{background:var(--medio)}.pagos h3{grid-column:1/-1;font:500 17px/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
+.pagos p{display:flex;align-items:center;gap:16px;font:800 clamp(23px,2.2vw,28px)/1.15 Montserrat,Arial,sans-serif}
+.pagos img{flex:none;width:68px;height:68px;padding:12px;border-radius:14px;background:#fff}.pagos img[src*=western]{background:#000}.pagos img[src*=mercado]{padding:6px}
+.media{background:var(--oscuro);color:var(--crema)}
+.media .cab p{font-size:19px;margin-top:18px;color:#D5DCC9;max-width:52ch}
+.rep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
+.rep a{display:block;color:inherit;text-decoration:none;height:100%}
+.rep .tapa{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--medio)}.rep img{width:100%;height:100%;object-fit:cover}
+.rep .tapa svg{position:absolute;right:10px;top:10px;width:40px;height:40px}.rep a:hover circle{fill:#fff}.rep a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.rep .dur{position:absolute;right:10px;bottom:10px;background:var(--oscuro);color:var(--crema);font-size:14px;font-weight:600;line-height:1;padding:6px 8px;border-radius:6px}
+.rep small{display:block;margin-top:14px;font-size:15px;color:#B4C6A9}.rep strong{display:block;font:700 19px/1.25 Montserrat,Arial,sans-serif;margin:2px 0 6px}.rep .txt>span{display:block;font-size:16px;line-height:1.45;color:#D5DCC9}
+dialog{width:min(960px,calc(100vw - 32px));max-width:none;border:0;border-radius:16px;padding:20px;background:var(--oscuro);color:var(--crema)}dialog::backdrop{background:rgb(10 18 12/.8)}
+.vcab{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}.vcab button{flex:none;font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--crema);color:var(--oscuro);cursor:pointer}
+.vid{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}.vid iframe{width:100%;height:100%;border:0;display:block}#vy{display:inline-block;margin-top:14px;color:var(--crema)}
+.faq{background:var(--papel)}
+.faq .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,5vw,72px)}
+details{border-bottom:1px solid #DDD3BF}summary{cursor:pointer;font-weight:600;font-size:18px;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:26px;line-height:1;color:var(--medio)}details[open] summary::after{content:"–"}
+details p{padding-bottom:20px;color:var(--suave);max-width:64ch}
+
+.fin{background:var(--salvia);color:var(--oscuro)}
+.fin .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:center}
+.fin p{font-size:19px;margin-top:14px;max-width:52ch}.fin .fila{justify-content:flex-end}
+.wa{flex-direction:column;padding-block:12px;flex:1 1 220px;line-height:1.35}.wa small{font-size:16px;font-weight:400}
+footer{background:var(--oscuro);color:#D5DCC9;padding:32px max(5vw,20px)}
+footer .in{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}footer img{height:72px;width:auto}footer a{color:var(--crema)}
+
+@media(max-width:1180px){
+html{scroll-padding-top:128px}
+header .in{flex-wrap:wrap}nav{display:contents}
+.tabs{order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.rep{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs a{flex:none;padding:0 12px}.tabs a:first-child{margin-left:-12px}
+}
+@media(max-width:860px){
+.hero .in{justify-content:flex-start;min-height:0;padding:44px 0 min(88vw,470px)}
+.datos dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cab,.doc,.pagos,.cv,.nos .in,.faq .in,.fin .in{grid-template-columns:minmax(0,1fr)}.fin .fila{justify-content:flex-start}
+.rep{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nos .in>div{padding-bottom:0}.nos img{max-height:460px}.foto{max-width:460px}
+}
+@media(max-width:560px){
+.rep{grid-template-columns:minmax(0,1fr);gap:22px}.rep a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:start}
+.rep small{margin-top:0}.rep strong{font-size:17px}.rep .txt>span{font-size:15px}.rep .tapa svg{width:32px;height:32px;right:7px;top:7px}.rep .dur{right:7px;bottom:7px;font-size:13px}
+.media .fila .btn{flex:1 1 0;padding:0 14px}dialog{padding:14px}
+}
+@media(max-width:860px){
+.min{grid-template-columns:minmax(0,1fr)}
+.min div{min-height:0;flex-direction:row;align-items:center;justify-content:flex-start}.min div:nth-child(2){min-height:150px}.min b{flex:0 0 130px}
+}
+@media(max-width:640px){
+.mods,.rec{grid-template-columns:minmax(0,1fr)}
+.btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a href="#inicio" aria-label="Palo &amp; Palo, inicio"><img src="promo/logo-claro.png" alt="Palo &amp; Palo" width="66" height="52"></a>
+  <nav aria-label="Principal"><div class="tabs"><a href="#curso">Curso</a><a href="#clases">Cómo son las clases</a><a href="#docente">Docente</a><a href="#nosotros">Nosotros</a><a href="#media">Palo &amp; Palo Media</a><a href="#pagos">Pagos</a><a href="#preguntas">Preguntas</a></div><a class="est" href="https://paloypaloweb.github.io/palo-y-palo-web/">Soy estudiante</a></nav>
+</div></header>
+
+<main>
+<section class="hero" id="inicio">
+  <svg id="arco" aria-hidden="true"></svg>
+  <div class="in">
+    <h1>Aprende preparación física para el fútbol, en vivo y online</h1>
+    <p>Clases individuales con un preparador físico. En cuatro semanas construyes la base para entender cómo se entrena a chicos y jóvenes.</p>
+    <div class="fila"><a class="btn" href="#contacto">Quiero inscribirme</a><a class="btn sec" href="#curso">Ver el programa</a></div>
+  </div>
+</section>
+
+<section class="datos" aria-label="Datos del curso"><dl>
+  <div><dt>un encuentro por semana</dt><dd>4 semanas</dd></div>
+  <div><dt>cada clase</dt><dd>60 minutos</dd></div>
+  <div><dt>online, con el docente</dt><dd>En vivo</dd></div>
+  <div><dt>la clase es solo para ti</dt><dd>Individual</dd></div>
+</dl></section>
+
+<section class="band" id="curso"><div class="in">
+  <div class="cab"><div><h2>Fundamentos de la preparación física aplicada al fútbol y otros deportes</h2>
+  <p class="lead">Programa introductorio. Cada semana trabajas un módulo, con ejemplos del fútbol y su relación con otras disciplinas.</p></div>
+  <a class="btn osc" href="#contacto">Consultar fechas y valor</a></div>
+  <div class="mods" id="mods"></div>
+</div></section>
+
+<section class="band clase" id="clases"><div class="in">
+  <h2>Así se usan los 60 minutos</h2>
+  <p class="lead">El encuentro se concentra en lo esencial. El material de cada módulo te permite profundizar después.</p>
+  <div class="min">
+    <div><b>10 min</b><span>Introducción y repaso</span></div>
+    <div><b>35 min</b><span>Desarrollo de los contenidos con ejemplos</span></div>
+    <div><b>15 min</b><span>Práctica, consultas y síntesis</span></div>
+  </div>
+  <div class="rec">
+    <div><h3>Material en PDF</h3><p>Los conceptos principales de cada módulo, para repasar cuando quieras.</p></div>
+    <div><h3>Cuestionario breve</h3><p>De 5 a 10 preguntas: opción múltiple, verdadero o falso y casos cortos.</p></div>
+    <div><h3>Devolución del docente</h3><p>Revisión de tus respuestas y aclaración de lo que haya quedado en duda.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="docente"><div class="in">
+  <div class="doc">
+    <div class="foto"><img src="promo/hernan.webp" alt="Retrato de Hernán Ancasi Alaniz"></div>
+    <div><h2>Lic. Hernán Ancasi Alaniz</h2><p class="rol">Preparador físico y docente del curso</p>
+    <p>Trabajó en clubes de Argentina, Paraguay y República Dominicana, desde categorías formativas hasta plantel principal. También tuvo un paso por Ecuador, como preparador físico sub-15 de Club Sport Norteamérica. Coordinó el área de preparación física del CARDIF, en la Asociación Paraguaya de Fútbol, y enseña en la formación de directores técnicos y preparadores físicos de ATFA.</p>
+    <p>Dicta los cuatro encuentros en vivo y revisa tus cuestionarios.</p></div>
+  </div>
+  <div class="cv">
+    <div><h3>Experiencia en campo</h3><ul id="campo"></ul></div>
+    <div><h3>Formación</h3><ul id="formacion"></ul><h3>Docencia</h3><ul id="docencia"></ul></div>
+  </div>
+</div></section>
+
+<section class="band nos" id="nosotros"><div class="in">
+  <div><h2>Sobre nosotros</h2>
+  <p>Palo &amp; Palo Academy es un espacio de formación en preparación física y educación deportiva, con foco en el fútbol infanto-juvenil.</p>
+  <p>Trabajamos con una idea: desarrollar, reeducar y potenciar. Por eso enseñamos a entender qué necesita cada deportista según su edad y su momento de crecimiento, y a llevarlo a la práctica.</p>
+  <blockquote>El conocimiento también se entrena.</blockquote>
+  <div class="equipo"><p><strong>Hernán Ancasi Alaniz</strong>CEO</p><p><strong>Juan Contreras</strong>COO</p><p><strong>Sofía Marisol Soruco</strong>CMO</p></div></div>
+  <img src="promo/hernan-campo.webp" alt="Hernán Ancasi Alaniz dando indicaciones en un entrenamiento">
+</div></section>
+
+<section class="band claro" id="juan-contreras"><div class="in">
+  <div class="doc">
+    <div class="foto"><img src="promo/juan-contreras.webp?v=4" alt="Retrato de Juan Contreras"></div>
+    <div><h2>Juan Contreras</h2><p class="rol">COO de Palo &amp; Palo y entrenador de fútbol</p>
+    <p>Trabaja en fútbol formativo y profesional, con experiencia en clubes de Ecuador, República Dominicana y Bolivia. Fue director técnico, asistente, entrenador de arqueros y analista de rendimiento.</p>
+    <p>Con Moca FC fue campeón de la CFU Club Shield 2025.</p></div>
+  </div>
+  <div class="cv">
+    <div><h3>Experiencia en campo</h3><ul id="jcampo"></ul></div>
+    <div><h3>Formación</h3><ul id="jformacion"></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="sofia-soruco"><div class="in">
+  <div class="doc">
+    <div class="foto borde"><img src="promo/sofia-soruco.webp" alt="Retrato de Sofía Marisol Soruco"></div>
+    <div><h2>Sofía Marisol Soruco</h2><p class="rol">CMO de Palo &amp; Palo, diseño y redes sociales</p>
+    <p>Une el conocimiento del mundo deportivo con la creación visual. Hace fotografía y diseña piezas y videos para redes sociales y presentaciones, con Canva, CapCut y Photoshop.</p>
+    <p>Estudia Gestión Deportiva y trabaja en la comunicación de instituciones y profesionales del deporte.</p></div>
+  </div>
+  <div class="cv">
+    <div><h3>Experiencia</h3><ul id="scampo"></ul></div>
+    <div><h3>Formación</h3><ul id="sformacion"></ul></div>
+  </div>
+</div></section>
+
+<section class="band media" id="media"><div class="in">
+  <div class="cab"><div><h2>Palo&nbsp;&amp;&nbsp;Palo Media</h2>
+  <p>Nuestro canal de entrevistas con profesionales del fútbol. Conversamos sobre su recorrido, su trabajo y lo que aprendieron dentro y fuera de la cancha.</p></div>
+  <div class="fila" id="canales"></div></div>
+  <ul class="rep" id="rep"></ul>
+</div></section>
+
+<dialog id="visor" aria-labelledby="vt"><div class="vcab"><h3 id="vt"></h3><button type="button" id="vx">Cerrar</button></div><div class="vid" id="vid"></div><a id="vy" target="_blank" rel="noopener">Abrir en YouTube</a></dialog>
+
+<section class="band" id="pagos"><div class="in">
+  <h2>Formas de pago</h2>
+  <p class="lead">Puedes pagar desde Argentina o desde el exterior. Te pasamos los datos al coordinar tu inscripción.</p>
+  <div class="pagos">
+    <div><h3>Desde Argentina</h3><p><img src="promo/pagos/mercadopago.svg" alt="" width="68" height="68">Mercado Pago</p></div>
+    <div><h3>Desde otros países</h3><p><img src="promo/pagos/paypal.svg" alt="" width="68" height="68">PayPal</p><p><img src="promo/pagos/westernunion.svg" alt="" width="68" height="68">Western Union</p></div>
+  </div>
+</div></section>
+
+<section class="band faq" id="preguntas"><div class="in">
+  <h2>Preguntas frecuentes</h2>
+  <div>
+    <details open><summary>¿Necesito conocimientos previos?</summary><p>No. Es un programa introductorio y la enseñanza es progresiva: se adapta a tu nivel de formación.</p></details>
+    <details><summary>¿Sirve si no me dedico al fútbol?</summary><p>Sí. El fútbol es el ejemplo principal, pero cada módulo incluye aplicaciones a otras disciplinas, como básquetbol y rugby.</p></details>
+    <details><summary>¿Cómo me conecto a las clases?</summary><p>Con un link. Las clases son online y en vivo, así que puedes entrar desde el computador o el celular.</p></details>
+    <details><summary>¿Hay evaluación?</summary><p>Un cuestionario breve al final de cada módulo, con devolución del docente. Está pensado para afianzar lo aprendido.</p></details>
+    <details><summary>¿Cuánto cuesta y cuándo empieza?</summary><p>Escríbenos y te contamos el valor vigente y los horarios disponibles.</p></details>
+  </div>
+</div></section>
+
+<section class="band fin" id="contacto"><div class="in">
+  <div><h2>Empieza tu formación</h2><p>Escríbenos por WhatsApp al número que te quede más cómodo. Te contamos los horarios disponibles, el valor y cómo reservar tu lugar.</p></div>
+  <div class="fila" id="cbtn"></div>
+</div></section>
+</main>
+
+<footer><div class="in"><img src="promo/logo-claro.png" alt="Palo &amp; Palo" width="91" height="72"><p>Formación, preparación física y educación deportiva</p><a href="https://paloypaloweb.github.io/palo-y-palo-web/">Entrar a mis clases</a></div></footer>
+
+<script>
+{
+// CONTACTO: números de WhatsApp, [país, número solo con dígitos y código de país, número como se muestra].
+const CONTACTO = [
+  ['Argentina', '5493884174191', '+54 9 3884 17-4191'],
+  ['Ecuador', '593991427090', '+593 99 142 7090'],
+];
+const MENSAJE = 'Hola, quiero información sobre el curso Fundamentos de la preparación física.';
+
+// PALO & PALO MEDIA: canales y entrevistas, de la más nueva a la más antigua.
+const CANALES = [['Instagram', 'https://www.instagram.com/palo.y.palo_media/'], ['YouTube', 'https://www.youtube.com/@palo_y_palo']];
+// Para sumar una entrevista: [número, invitado, tema, duración, código del video de YouTube]
+const ENTREVISTAS = [
+  [8, 'Guillermo Panaro', 'Su historia en el fútbol y el día a día con los chicos de su academia.', '38:06', 'DqfVcv3iDHA'],
+  [7, 'Jorge Alfonso', 'Entrenador argentino con más de dos décadas en el fútbol profesional.', '55:31', 'foHFrrh1cYU'],
+  [6, 'Santiago Ramirez', 'Juega en divisiones formativas en Paraguay, trabaja y empieza a estudiar.', '9:31', 'Adsima7WF_M'],
+  [5, 'Yohani Velasquez', 'Entrenador colombiano: de buscar ser jugador a entrenar arqueros.', '21:49', 'azQXYerJWZI'],
+  [4, 'Rodrigo Caceres', 'Preparador físico con experiencia en el fútbol paraguayo.', '17:08', 'eM6YjyLjJkI'],
+  [3, 'Dairin Gonzalez', 'Del Chocó a Europa, y su nueva etapa como entrenador en República Dominicana.', '56:54', '6CZg0Gle5OA'],
+  [2, 'Lihue Prichoda', 'Exfutbolista profesional que da sus primeros pasos como entrenador.', '19:45', 'iiEXZ3xyjbI'],
+  [1, 'Mauricio Padilla', 'Su crecimiento en Altos Hornos Zapla y el acompañamiento a cada jugador.', '18:04', '4k88BZbN7_k'],
+];
+
+// MÓDULOS del curso.
+const MODULOS = [
+  ['Conceptos básicos de la preparación física', ['Concepto y objetivos de la preparación física', 'Fuerza, resistencia, velocidad, movilidad y coordinación', 'Sistemas energéticos: fosfágeno (ATP-PCr), glucolítico y oxidativo', 'Carga: volumen, intensidad y recuperación'], 'esfuerzos en fútbol, básquetbol, rugby y otras disciplinas.'],
+  ['Entrenamiento infantil', ['Características físicas, psicológicas y pedagógicas de la infancia', 'Desarrollo motor y aprendizaje mediante el juego', 'Tareas apropiadas a la edad y al nivel de desarrollo', 'Estímulos iniciales de fuerza, velocidad y coordinación'], 'actividades de fútbol infantil y adaptaciones a otros deportes.'],
+  ['Entrenamiento juvenil', ['Características físicas, psicológicas y pedagógicas de la adolescencia', 'Crecimiento y maduración biológica', 'Planificación y progresión de cargas', 'Diferencias individuales en el desarrollo de capacidades'], 'ejemplos del entrenamiento juvenil en fútbol y otras disciplinas.'],
+  ['Introducción a las evaluaciones físicas', ['Qué es evaluar y cuáles son sus objetivos', 'Diferencia entre medición, test y evaluación', 'Pruebas de fuerza, velocidad, resistencia y cambio de dirección', 'Registro e interpretación inicial de resultados'], 'evaluaciones sencillas para deportistas infantiles y juveniles.'],
+];
+// PERFILES (Hernán: campo, formacion, docencia; Juan: jcampo, jformacion; Sofía: scampo, sformacion): [título, detalle, años]
+const PERFIL = {
+  campo: [
+    ['Recoleta FC', 'Preparador físico de reserva y coordinador de preparación física, Paraguay', '2026'],
+    ['Cibao FC', 'Preparador físico del plantel principal y coordinador de divisiones formativas, República Dominicana', '2025–2026'],
+    ['Asociación Paraguaya de Fútbol', 'Coordinador del área de preparación física, CARDIF', '2023, 2024–2025'],
+    ['Ciencia y Deporte', 'Evaluador y entrenador de piso, Paraguay', '2023, 2024'],
+    ['Club Libertad', 'Fútbol playa, Paraguay', '2024'],
+    ['Club Sport Norteamérica', 'Preparador físico sub-15, Ecuador', '2023'],
+    ['Altos Hornos Zapla', 'Primer equipo y coordinación de preparación física en inferiores, Argentina', '2021–2022'],
+    ['Gimnasia y Tiro de Salta', 'Categoría sub-13, Argentina', '2020'],
+  ],
+  formacion: [
+    ['Licenciatura en Alto Rendimiento', 'Universidad de San Pablo, Tucumán', ''],
+    ['Preparador Físico de Campo, licencia A', 'ATFA', ''],
+    ['Diplomatura en Preparación Física de Alto Rendimiento', 'Ciencia y Deporte, Paraguay', '2023'],
+    ['Director Técnico, licencia A', 'ATFA, San Salvador de Jujuy', '2020–2021'],
+    ['Profesorado de Educación Física', 'IES N.º 6, Monterrico, Jujuy', '2015–2020'],
+  ],
+  docencia: [
+    ['ATFA', 'Preparación Física 1 y 2, Fisiología y Didáctica', '2025–2026'],
+    ['CADE Capacitaciones Deportivas', 'Coordinador y docente', '2025–2026'],
+    ['ATFA', 'Preparación Física 1 y 2', '2021–2023'],
+  ],
+  jcampo: [
+    ['Real Tomayapo', 'Asistente técnico en primera división, Bolivia', 'Desde 2026'],
+    ['Moca FC', 'Asistente técnico y entrenador de arqueros en primera división, República Dominicana', '2025–2026'],
+    ['Sociedad Deportiva Aucas', 'Director técnico sub‑17, asistente técnico sub‑19 y sub‑17, asistente del director de formativas y analista de rendimiento en primera división, Ecuador', '2024–2025'],
+    ['Club Sport Norteamérica', 'Entrenador de arqueros y asistente técnico del primer equipo y sub‑17, director técnico sub‑14, Ecuador', '2021–2024'],
+  ],
+  jformacion: [
+    ['Licencias C, B, A y Pro nacional', 'Federación Ecuatoriana de Fútbol', ''],
+    ['Tecnología en Dirección Técnica de Fútbol', 'Instituto Superior Tecnológico de Fútbol', '2023–2024'],
+    ['Ingeniería de la Producción', 'Escuela Politécnica Nacional', 'En curso'],
+    ['Análisis de rendimiento, preparación física y calendario congestionado', 'CONMEBOL Evolución', ''],
+    ['Video análisis deportivo y entrenamiento de arqueros', 'Escuela de Entrenadores Deportivos', ''],
+  ],
+  scampo: [
+    ['Ciencia y Deporte', 'Manejo de redes sociales y secretaría administrativa, Asunción y Ciudad del Este, Paraguay', 'Actualidad'],
+    ['ATFA, Escuela 206 Chivilcoy', 'Manejo de redes sociales, Argentina', '2025–2026'],
+    ['Club Sportivo Trinidense', 'Área social en divisiones formativas, Asunción, Paraguay', '2024'],
+  ],
+  sformacion: [
+    ['Gestión Deportiva', 'Instituto Internacional de Gestión Deportiva, Asunción, modalidad virtual', 'En curso'],
+    ['Tecnicatura Superior en Trabajo Social', 'IES N.º 7 Populorum Progressio, Jujuy', '2019'],
+  ],
+};
+const $ = id => document.getElementById(id);
+$('mods').innerHTML = MODULOS.map(([t, c, a], i) => `<article><div><p class="sem">Semana ${i + 1}</p><h3>${t}</h3></div><ul>${c.map(x => `<li>${x}</li>`).join('')}</ul><p class="apl"><strong>En la práctica:</strong> ${a}</p></article>`).join('');
+
+for (const k in PERFIL) $(k).innerHTML = PERFIL[k].map(([t, d, a]) => `<li><strong>${t}</strong><time>${a}</time><span>${d}</span></li>`).join('');
+
+$('cbtn').innerHTML = CONTACTO.map(([p, n, v]) => `<a class="btn osc wa" href="https://wa.me/${n}?text=${encodeURIComponent(MENSAJE)}"><span>WhatsApp ${p}</span><small>${v}</small></a>`).join('');
+
+$('canales').innerHTML = CANALES.map(([n, u], i) => `<a class="btn${i ? ' sec' : ''}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+$('rep').innerHTML = ENTREVISTAS.map(([n, q, d, t, v], i) => `<li id="entrevista-${n}"><a href="https://www.youtube.com/watch?v=${v}" data-i="${i}"><span class="tapa"><img src="https://i.ytimg.com/vi/${v}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#F2E9D8"/><path d="M15.5 12L28 20L15.5 28Z" fill="#1D3623"/></svg><span class="dur">${t}</span></span><span class="txt"><small>Entrevista ${n}</small><strong>${q}</strong><span>${d}</span></span></a></li>`).join('');
+// La entrevista se abre en la misma página; con Ctrl/Cmd o sin <dialog>, va a YouTube.
+const visor = $('visor');
+$('rep').addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || !visor.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const [n, q, , , v] = ENTREVISTAS[a.dataset.i];
+  $('vt').textContent = `Entrevista ${n}: ${q}`;
+  $('vy').href = a.href;
+  $('vid').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0" title="Entrevista a ${q}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  visor.showModal();
+});
+visor.addEventListener('close', () => { $('vid').innerHTML = ''; });
+visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+$('vx').addEventListener('click', () => visor.close());
+
+// Ilustración: el arco visto desde el área y la pelota entrando junto al palo.
+const svg = $('arco');
+const dibujar = () => {
+  const W = svg.clientWidth, H = svg.clientHeight, m = W <= 860;
+  const gw = m ? W * .98 : Math.min(W * .56, 860), gh = gw * .5;
+  const x = m ? W * .13 : W * .54, suelo = m ? H - 62 : H - 128, y = suelo - gh, p = gw * .02;
+  const dx = gw * .09, dy = gh * .16; // profundidad de la red
+  let red = '';
+  for (let i = 0; i <= 22; i++) { const a = x + gw * i / 22, b = x + dx + (gw - 2 * dx) * i / 22; red += `M${a} ${y}L${b} ${y + dy}L${b} ${suelo - dy * .7}`; }
+  for (let i = 0; i <= 9; i++) { const v = y + dy + (gh - dy * 1.7) * i / 9; red += `M${x} ${y + gh * i / 9}L${x + dx} ${v}H${x + gw - dx}L${x + gw} ${y + gh * i / 9}`; }
+  const r = gw * .105, bx = x + p + r * 1.5, by = y + gh * .36;
+  const pol = (cx, cy, q, g) => Array.from({ length: 5 }, (_, i) => { const t = (g + i * 72) * Math.PI / 180; return [cx + q * Math.cos(t), cy + q * Math.sin(t)]; });
+  const pts = a => a.map(q => q.map(n => n.toFixed(1)).join()).join(' ');
+  const c0 = pol(0, 0, r * .36, -72);
+  let parches = `<polygon points="${pts(c0)}"/>`, cost = '';
+  c0.forEach(([a, b], i) => {
+    const t = (-72 + i * 72) * Math.PI / 180;
+    parches += `<polygon points="${pts(pol(r * Math.cos(t) * .98, r * Math.sin(t) * .98, r * .34, -72 + i * 72 + 180))}"/>`;
+    cost += `M${a} ${b}L${r * .66 * Math.cos(t)} ${r * .66 * Math.sin(t)}`;
+    const lado = (j, v) => { const g = -72 + j * 72, h = g * Math.PI / 180; return pol(r * Math.cos(h) * .98, r * Math.sin(h) * .98, r * .34, g + 180)[v]; };
+    cost += `M${lado(i, 4)}L${lado(i + 1, 1)}`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><clipPath id="cb"><circle r="${r}"/></clipPath><linearGradient id="gp" x2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#CFC6B2"/></linearGradient></defs>
+  <polygon points="${x + gw * .3},0 ${x + gw * .95},0 ${x + gw * .62},${suelo}" fill="#375B2B"/>
+  <polygon points="${W},0 ${W},${suelo} ${x + gw * .62},${suelo}" fill="#2A4A2B"/>
+  <rect y="${suelo}" width="${W}" height="${H - suelo}" fill="#375B2B"/>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<polygon points="${W * i / 5.5},${suelo} ${W * (i + .5) / 5.5},${suelo} ${W * (i + .5) / 5.5 - 70},${H} ${W * i / 5.5 - 90},${H}" fill="#426A34"/>`).join('')}
+  <rect y="${suelo - 2}" width="${W}" height="5" fill="#F2E9D8"/>
+  <path d="${red}" fill="none" stroke="#F2E9D8" stroke-opacity=".34" stroke-width="1.3"/>
+  <polygon points="${x},${suelo} ${x + p},${suelo} ${x + p - gw * .13},${H} ${x - gw * .16},${H}" fill="#1D3623" opacity=".45"/>
+  <rect x="${x + gw - p}" y="${y}" width="${p}" height="${gh + 3}" fill="url(#gp)"/>
+  <rect x="${x}" y="${y}" width="${p}" height="${gh + 3}" fill="url(#gp)"/>
+  <rect x="${x}" y="${y - p * .5}" width="${gw}" height="${p}" fill="#fff"/><rect x="${x}" y="${y + p * .3}" width="${gw}" height="${p * .2}" fill="#CFC6B2"/>
+  <ellipse cx="${bx + r * .3}" cy="${suelo + 14}" rx="${r * .9}" ry="7" fill="#1D3623" opacity=".5"/>
+  <g transform="translate(${bx} ${by}) rotate(-14)"><circle r="${r}" fill="#FBF7EF"/><g clip-path="url(#cb)"><g fill="#16201A">${parches}</g><path d="${cost}" stroke="#16201A" stroke-width="${r * .03}" fill="none"/><path d="M${r} ${-r}V${r}H${-r}A${r * 1.25} ${r * 1.25} 0 0 0 ${r * .75} ${-r * .75}Z" fill="#1D3623" opacity=".2"/></g></g>`;
+};
+new ResizeObserver(dibujar).observe(svg);
+}
+</script>
+</body>
+</html>

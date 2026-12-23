@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Perfil del estudiante</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <a href="index.html" aria-label="Palo &amp; Palo, inicio" style="padding: 0"><img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block"></a>
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Inicio</a>
+        <a href="materia.html">Materias</a>
+        <a href="materia.html#calendario">Calendario</a>
+        <a href="docentes.html">Docentes</a>
+        <a href="perfil.html" style="background: #375B2B">Mi perfil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 40px 32px 64px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <aside class="card" style="flex: 1 1 300px; padding: 28px; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
+      <div data-picture-slot style="width: 140px; height: 140px; border-radius: 50%; background: #DDD3BF; display: flex; align-items: center; justify-content: center; color: #555; font-size: 13px">Foto del estudiante</div>
+      <div>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 30px; line-height: 1.1">[Nombre del estudiante]</h1>
+        <p style="margin: 6px 0 0; font-size: 15px; color: #555">Estudiante · [Curso o nivel]</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px">
+        <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #809D71">4 materias</span>
+        <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #F2E9D8">Desde [mes y año]</span>
+      </div>
+      <div style="width: 100%; border-top: 1px solid #E8DFCC; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left; font-size: 15px">
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Clases asistidas en vivo</span><strong>[n]</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Grabaciones vistas</span><strong>[n]</strong></div>
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #555">Tareas entregadas</span><strong>[n]</strong></div>
+      </div>
+      <a class="btn" href="registro.html" style="background: #1D3623; color: #fff; width: 100%; justify-content: center">Editar mis datos</a>
+    </aside>
+
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Mi avance por materia</h2>
+        <sc-for list="{{ avance }}" as="a" hint-placeholder-count="4">
+          <a href="materia.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; text-decoration: none; color: #111; padding: 10px 0; border-top: 1px solid #E8DFCC; min-height: 44px">
+            <span style="font-weight: 600; font-size: 16px; flex: 1 1 180px">{{ a.nombre }}</span>
+            <span style="flex: 2 1 220px; height: 8px; background: #E8DFCC; border-radius: 99px; overflow: hidden"><span style="display: block; height: 100%; width: {{ a.pct }}; background: #1D3623"></span></span>
+            <span style="font-size: 14px; color: #444; width: 110px; text-align: right">{{ a.txt }}</span>
+          </a>
+        </sc-for>
+      </section>
+
+      <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Próximas entregas</h2>
+        <sc-for list="{{ entregas }}" as="e" hint-placeholder-count="3">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 0; border-top: 1px solid #E8DFCC">
+            <span style="flex: 1 1 240px; display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 16px">{{ e.nombre }}</span><span style="font-size: 14px; color: #555">{{ e.materia }}</span></span>
+            <span style="font-size: 14px; font-weight: 600">{{ e.fecha }}</span>
+            <a class="btn" href="https://forms.google.com/" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF">Entregar por link</a>
+          </div>
+        </sc-for>
+      </section>
+
+      <section id="datos" class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Mis datos</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="nombre" style="font-size: 13px; font-weight: 600; color: #555">Nombre completo</label><input id="nombre" type="text" value="[Nombre del estudiante]" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9BEA6; border-radius: 10px; font: inherit; font-size: 15px; background: #FBF7EF; color: #111"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="correo" style="font-size: 13px; font-weight: 600; color: #555">Correo (para recibir los links de clase)</label><input id="correo" type="email" value="[correo@ejemplo.com]" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9BEA6; border-radius: 10px; font: inherit; font-size: 15px; background: #FBF7EF; color: #111"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="whatsapp" style="font-size: 13px; font-weight: 600; color: #555">WhatsApp</label><input id="whatsapp" type="tel" value="[+00 000 000 000]" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9BEA6; border-radius: 10px; font: inherit; font-size: 15px; background: #FBF7EF; color: #111"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="curso" style="font-size: 13px; font-weight: 600; color: #555">Curso o nivel</label><input id="curso" type="text" value="[Curso o nivel]" style="min-height: 44px; padding: 0 12px; border: 1px solid #C9BEA6; border-radius: 10px; font: inherit; font-size: 15px; background: #FBF7EF; color: #111"></div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <label style="display: inline-flex; align-items: center; gap: 10px; font-size: 15px; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #375B2B">Avisarme por WhatsApp 10 minutos antes de cada clase</label>
+        </div>
+        <div><button type="button" class="btn" style="background: #809D71; color: #111; border: 0; cursor: pointer; font-family: inherit">Guardar cambios</button></div>
+      </section>
+    </div>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Google Meet · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      avance: [
+        { nombre: '[Materia 1]', pct: '44%', txt: '7 de 16 clases' },
+        { nombre: '[Materia 2]', pct: '38%', txt: '6 de 16 clases' },
+        { nombre: '[Materia 3]', pct: '38%', txt: '3 de 8 clases' },
+        { nombre: '[Materia 4]', pct: '38%', txt: '3 de 8 clases' }
+      ],
+      entregas: [
+        { nombre: 'Tarea 7', materia: '[Materia 1] · Clase 7', fecha: 'Jue 24 dic' },
+        { nombre: 'Trabajo 1', materia: '[Materia 4] · Clase 3', fecha: 'Sáb 26 dic' },
+        { nombre: 'Cuestionario 2', materia: '[Materia 3] · Clase 3', fecha: 'Lun 28 dic' }
+      ]
+    };
+  }
+}
+</script>
+<script src="dc.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Materia: calendario y materiales</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <a href="index.html" aria-label="Palo &amp; Palo, inicio" style="padding: 0"><img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block"></a>
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Inicio</a>
+        <a href="materia.html" style="background: #375B2B">Materias</a>
+        <a href="materia.html#calendario">Calendario</a>
+        <a href="docentes.html">Docentes</a>
+        <a href="perfil.html">Mi perfil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 32px">
+    <a href="index.html" style="font-size: 15px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Mis materias</a>
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; margin-top: -16px">
+      <div style="flex: 2 1 520px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <span style="width: 56px; height: 56px; border-radius: 14px; background: #1D3623; color: #809D71; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">M1</span>
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">[Materia 1]</h1>
+        </div>
+        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444; max-width: 620px">[Descripción breve de la materia: de qué trata y qué va a aprender el estudiante.]</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">Martes y jueves · 18:00</span>
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">16 clases</span>
+          <span style="font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #FBF7EF; border: 1px solid #DDD3BF">Clase 7 de 16 completada</span>
+        </div>
+      </div>
+      <a href="docentes.html" class="card" style="flex: 1 1 300px; padding: 20px; display: flex; gap: 16px; align-items: center; text-decoration: none; color: #111">
+        <span style="width: 64px; height: 64px; border-radius: 50%; background: #DDD3BF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #555; font-weight: 600">DOCENTE</span><span style="font-weight: 700; font-size: 18px">[Nombre del docente]</span><span style="font-size: 14px; color: #444; text-decoration: underline">Ver perfil</span></span>
+      </a>
+    </section>
+
+    <section id="calendario" class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">Calendario de clases · Diciembre 2026</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #444">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D3623"></span>Clase dada (con grabación)</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #809D71"></span>Próxima en vivo</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px solid #375B2B; box-sizing: border-box"></span>Programada</span>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); gap: 6px; min-width: 620px">
+          <sc-for list="{{ diasSemana }}" as="d" hint-placeholder-count="7">
+            <div style="font-size: 12px; font-weight: 700; color: #555; text-transform: uppercase; padding: 4px 8px">{{ d }}</div>
+          </sc-for>
+          <sc-for list="{{ celdas }}" as="c" hint-placeholder-count="35">
+            <sc-if value="{{ c.clase }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.sel }}" style="min-height: 84px; border-radius: 10px; padding: 8px; text-align: left; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; background: {{ c.bg }}; color: {{ c.fg }}; border: {{ c.border }}; outline: {{ c.ring }}; outline-offset: 2px">
+                <span style="font-weight: 700; font-size: 15px">{{ c.num }}</span>
+                <span style="font-size: 12px; font-weight: 600">{{ c.label }}</span>
+                <span style="font-size: 11px">{{ c.sub }}</span>
+              </button>
+            </sc-if>
+            <sc-if value="{{ c.vacio }}" hint-placeholder-val="{{ true }}">
+              <div style="min-height: 84px; border-radius: 10px; padding: 8px; background: {{ c.bg }}; color: #555; font-size: 15px; display: flex; flex-direction: column; gap: 4px">
+                <span>{{ c.num }}</span><span style="font-size: 11px">{{ c.label }}</span>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; color: #555">Toca una clase del calendario para ver sus materiales abajo.</p>
+    </section>
+
+    <section id="materiales" style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 8px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 28px">Materiales por clase</h2>
+        <p style="margin: 0; color: #555; font-size: 15px">Cada material es un link a Google Drive, YouTube o Forms</p>
+      </div>
+      <sc-for list="{{ clases }}" as="k" hint-placeholder-count="9">
+        <div class="card" style="overflow: hidden; border-color: {{ k.borde }}">
+          <button type="button" onClick="{{ k.pick }}" aria-expanded="{{ k.abierta }}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: transparent; border: 0; cursor: pointer; font: inherit; color: #111; text-align: left; flex-wrap: wrap">
+            <span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; width: 72px">Clase {{ k.n }}</span>
+            <span style="flex: 1 1 240px; font-weight: 600; font-size: 16px">{{ k.tema }}</span>
+            <span style="font-size: 14px; color: #555">{{ k.fecha }}</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: {{ k.estadoBg }}; color: {{ k.estadoFg }}">{{ k.estado }}</span>
+            <span style="font-size: 14px; color: #555; width: 110px; text-align: right">{{ k.cuenta }}</span>
+          </button>
+          <sc-if value="{{ k.abierta }}" hint-placeholder-val="{{ false }}">
+            <div style="border-top: 1px solid #E8DFCC; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+              <sc-if value="{{ k.enVivo }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #1D3623; color: #fff; border-radius: 12px; padding: 14px 16px">
+                  <span style="font-size: 15px">Clase en vivo: {{ k.fecha }} · 18:00. El link se activa 10 minutos antes.</span>
+                  <a class="btn" href="https://meet.google.com/" style="background: #809D71; color: #111">Entrar a la clase en vivo</a>
+                </div>
+              </sc-if>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px">
+                <sc-for list="{{ k.materiales }}" as="m" hint-placeholder-count="4">
+                  <a href="https://drive.google.com/" style="display: flex; gap: 12px; align-items: center; text-decoration: none; padding: 12px; border: 1px solid #DDD3BF; border-radius: 12px; min-height: 44px">
+                    <span style="flex-shrink: 0; font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 10px; background: {{ m.bg }}; color: {{ m.fg }}; display: flex; align-items: center; justify-content: center">{{ m.tipo }}</span>
+                    <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600; font-size: 15px; color: #111">{{ m.nombre }}</span><span style="font-size: 13px; color: #555">{{ m.donde }}</span></span>
+                  </a>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Google Meet · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2120}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 7 }; }
+  renderVals() {
+    const sel = this.state.sel;
+    const hoy = 21;
+    const fechasClase = { 1: 2, 3: 3, 8: 4, 10: 5, 15: 6, 17: 7, 22: 8, 29: 9 };
+    const celdas = [{ vacio: true, num: '', label: '', bg: 'transparent' }];
+    for (let d = 1; d <= 31; d++) {
+      const n = fechasClase[d];
+      if (n) {
+        const pasada = d < hoy, proxima = d === 22;
+        celdas.push({ clase: true, num: d, label: 'Clase ' + n, sub: pasada ? 'Grabación' : '18:00 en vivo',
+          bg: pasada ? '#1D3623' : proxima ? '#809D71' : '#FBF7EF', fg: pasada ? '#fff' : '#111',
+          border: pasada || proxima ? '0' : '2px solid #375B2B', ring: sel === n ? '3px solid #375B2B' : 'none', sel: sel === n ? 'true' : 'false',
+          pick: () => this.setState({ sel: n }) });
+      } else {
+        const fer = d === 24 || d === 25 || d === 31;
+        celdas.push({ vacio: true, num: d, label: fer ? 'Feriado' : (d === hoy ? 'Hoy' : ''), bg: d === hoy ? '#E3D6B8' : '#EDE3D0' });
+      }
+    }
+    while (celdas.length % 7) celdas.push({ vacio: true, num: '', label: '', bg: 'transparent' });
+    const fechas = { 1: '26 nov', 2: '1 dic', 3: '3 dic', 4: '8 dic', 5: '10 dic', 6: '15 dic', 7: '17 dic', 8: '22 dic', 9: '29 dic' };
+    const T = { VIDEO: ['#1D3623', '#F2E9D8'], PDF: ['#EAD5BE', '#111'], PPT: ['#D9E2C8', '#111'], LINK: ['#E3D6B8', '#111'] };
+    const mat = (tipo, nombre, donde) => ({ tipo, nombre, donde, bg: T[tipo][0], fg: T[tipo][1] });
+    const clases = [];
+    for (let n = 9; n >= 1; n--) {
+      const pasada = n <= 7, prox = n === 8;
+      const materiales = pasada ? [
+        mat('VIDEO', 'Grabación de la clase ' + n, 'YouTube no listado'),
+        mat('PPT', 'Presentación de la clase', 'Google Drive'),
+        mat('PDF', 'Guía de lectura ' + n, 'Google Drive'),
+        mat('LINK', 'Tarea ' + n + ' (entrega)', 'Google Forms')
+      ] : prox ? [ mat('PDF', 'Lectura previa', 'Google Drive') ] : [];
+      clases.push({ n, tema: '[Tema de la clase ' + n + ']', fecha: fechas[n],
+        estado: pasada ? 'Grabada' : prox ? 'Próxima en vivo' : 'Programada',
+        estadoBg: pasada ? '#1D3623' : prox ? '#809D71' : '#E8DFCC', estadoFg: pasada ? '#fff' : '#111',
+        cuenta: materiales.length ? materiales.length + ' materiales' : 'Aún sin material',
+        abierta: sel === n, enVivo: prox, borde: sel === n ? '#375B2B' : '#DDD3BF', materiales,
+        pick: () => this.setState({ sel: sel === n ? 0 : n }) });
+    }
+    return { diasSemana: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], celdas, clases };
+  }
+}
+</script>
+<script src="dc.js"></script>
+</body>
+</html>
