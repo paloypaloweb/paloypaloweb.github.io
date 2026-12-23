@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Registro del estudiante</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in{min-height:44px;padding:0 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:15px;background:#FBF7EF;color:#111;box-sizing:border-box;width:100%}
+.in:focus{outline:3px solid #809D71;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
+      <a href="index.html" style="color: #F2E9D8; font-weight: 500; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center">¿Ya tienes cuenta? Ingresar</a>
+    </div>
+  </header>
+  <main style="max-width: 820px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <sc-if value="{{ formulario }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="align-self: flex-start; background: #375B2B; color: #F2E9D8; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 6px; font-style: italic">Bienvenida</span>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em">Completa tu perfil de estudiante</h1>
+        <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444">Con estos datos te enviamos los links de las clases en vivo y los materiales. Te toma menos de 3 minutos.</p>
+      </div>
+      <form onSubmit="{{ enviar }}" class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 24px">
+        <section style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">01</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Foto de perfil</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Así te reconocen tus docentes y compañeros.</p></div></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+            <sc-if value="{{ tieneFoto }}" hint-placeholder-val="{{ false }}">
+              <img src="{{ foto }}" alt="Tu foto de perfil" style="width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 3px solid #375B2B">
+            </sc-if>
+            <sc-if value="{{ sinFoto }}" hint-placeholder-val="{{ true }}">
+              <div style="width: 128px; height: 128px; border-radius: 50%; background: #E8DFCC; border: 2px dashed #9C9078; display: flex; align-items: center; justify-content: center; box-sizing: border-box">
+                <svg role="img" aria-label="Sin foto" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6B6252" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+              </div>
+            </sc-if>
+            <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 240px">
+              <input id="foto" class="sr" type="file" accept="image/*" onChange="{{ elegirFoto }}">
+              <label for="foto" class="btn" style="background: #375B2B; color: #F2E9D8; cursor: pointer; align-self: flex-start">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                {{ textoBotonFoto }}</label>
+              <p style="margin: 0; font-size: 13px; color: #555">JPG o PNG. Una foto de frente, con buena luz. Se ve en tu perfil y en la lista de la clase.</p>
+            </div>
+          </div>
+        </section>
+        
+        <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">02</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Datos personales</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Como figuran en tu documento.</p></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="nombre" style="font-size: 14px; font-weight: 600; color: #333">Nombre</label><input id="nombre" class="in" type="text" placeholder="Ej.: Lucas" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="apellido" style="font-size: 14px; font-weight: 600; color: #333">Apellido</label><input id="apellido" class="in" type="text" placeholder="Ej.: Gómez" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="nacimiento" style="font-size: 14px; font-weight: 600; color: #333">Fecha de nacimiento</label><input id="nacimiento" class="in" type="date" placeholder="" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="documento" style="font-size: 14px; font-weight: 600; color: #333">Documento de identidad</label><input id="documento" class="in" type="text" placeholder="Número" required></div></div>
+        </section>
+        
+        <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">03</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Contacto</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">A dónde te llegan los links de cada clase.</p></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><label for="correo" style="font-size: 14px; font-weight: 600; color: #333">Correo electrónico</label><input id="correo" class="in" type="email" placeholder="tu@correo.com" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="whatsapp" style="font-size: 14px; font-weight: 600; color: #333">WhatsApp</label><input id="whatsapp" class="in" type="tel" placeholder="+54 9 ..." required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="ciudad" style="font-size: 14px; font-weight: 600; color: #333">Ciudad y país</label><input id="ciudad" class="in" type="text" placeholder="Ej.: Córdoba, Argentina" required></div><div style="display: flex; flex-direction: column; gap: 6px"><label for="tutor" style="font-size: 14px; font-weight: 600; color: #333">Nombre del padre, madre o tutor <span style="font-weight: 400; color: #555">(opcional)</span></label><input id="tutor" class="in" type="text" placeholder="Si eres menor de edad"></div></div>
+        </section>
+        
+        <section style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
+          <div style="display: flex; gap: 12px; align-items: baseline"><span style="font-family: Montserrat, sans-serif; font-weight: 800; color: #375B2B; font-size: 15px">04</span><div><h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 20px">Materias</h2><p style="margin: 4px 0 0; font-size: 14px; color: #555">Marca las materias en las que te inscribes.</p></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px"><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 1]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 2]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 3]</label><label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid #DDD3BF; border-radius: 10px; background: #FBF7EF; font-size: 15px; cursor: pointer"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #375B2B">[Materia 4]</label></div>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 24px; border-top: 1px solid #E8DFCC">
+          <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4"><input type="checkbox" required style="width: 20px; height: 20px; margin: 1px 0 0; accent-color: #375B2B; flex-shrink: 0">Acepto que Palo &amp; Palo use mis datos solo para gestionar mis clases.</label>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+            <button type="submit" class="btn" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit; padding: 0 28px">Guardar y entrar</button>
+            <span style="font-size: 13px; color: #555">Podrás cambiar estos datos después en Mi perfil.</span>
+          </div>
+        </div>
+      </form>
+    </sc-if>
+    <sc-if value="{{ enviado }}" hint-placeholder-val="{{ false }}">
+      <div class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center">
+        <sc-if value="{{ tieneFoto }}" hint-placeholder-val="{{ false }}"><img src="{{ foto }}" alt="Tu foto de perfil" style="width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid #375B2B"></sc-if>
+        <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 32px">¡Listo, ya eres parte de Palo &amp; Palo!</h1>
+        <p style="margin: 0; font-size: 16px; color: #444; max-width: 480px; line-height: 1.5">Te enviamos por correo y WhatsApp el link de tu primera clase en vivo.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+          <a class="btn" href="index.html" style="background: #1D3623; color: #F2E9D8">Ir a mis materias</a>
+          <button type="button" onClick="{{ volver }}" class="btn" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Revisar mis datos</button>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Google Meet · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1530}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { foto: '', enviado: false }; }
+  renderVals() {
+    const foto = this.state.foto;
+    return {
+      foto, tieneFoto: !!foto, sinFoto: !foto,
+      textoBotonFoto: foto ? 'Cambiar foto' : 'Subir foto de perfil',
+      formulario: !this.state.enviado, enviado: this.state.enviado,
+      elegirFoto: (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => this.setState({ foto: r.result });
+        r.readAsDataURL(file);
+      },
+      enviar: (e) => { e.preventDefault(); this.setState({ enviado: true }); },
+      volver: () => this.setState({ enviado: false })
+    };
+  }
+}
+</script>
+<script src="dc.js"></script>
+</body>
+</html>
