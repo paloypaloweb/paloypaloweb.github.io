@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluaciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav a:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.in{min-height:44px;padding:0 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:15px;background:#FBF7EF;color:#111;box-sizing:border-box;width:100%}
+.in:focus{outline:3px solid #809D71;outline-offset:1px}
+fieldset{margin:0;min-width:0}
+.lab{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.lk{min-height:44px;padding:0;background:transparent;border:0;color:#1D3623;text-decoration:underline;font:inherit;font-size:15px;cursor:pointer}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block">
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Ver la web de clases</a>
+        <a href="docente.html">Mis estudiantes</a>
+        <a href="evaluaciones.html" aria-current="page" style="background: #375B2B">Evaluaciones</a>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <a href="#" onClick="{{ salir }}">Salir</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width: 1000px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">Evaluaciones</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #444; max-width: 720px">Cada clase puede tener una evaluación. El estudiante tiene que enviarla para abrir las clases que siguen.</p>
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">{{ textoError }}</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ variosCursos }}" hint-placeholder-val="{{ false }}">
+    <div role="group" aria-label="Elegir curso" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ cursos }}" as="c" hint-placeholder-count="2">
+        <button type="button" id="{{ c.id }}" class="btn" onClick="{{ c.elegir }}" aria-pressed="{{ c.activo }}" style="background: {{ c.bg }}; color: {{ c.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit; text-align: left; padding: 8px 18px">{{ c.nombre }}</button>
+      </sc-for>
+    </div>
+    </sc-if>
+    <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px; line-height: 1.2">{{ curso }}</h2>
+    <sc-if value="{{ sinClases }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; padding: 24px; font-size: 16px">Este curso todavía no tiene clases cargadas.</p></sc-if>
+    <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ hecho }}</p>
+    <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ avisoLista }}</p>
+    <sc-for list="{{ clases }}" as="k" hint-placeholder-count="4">
+      <article class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center">
+          <div style="flex: 1 1 320px; min-width: 0; overflow-wrap: anywhere">
+            <p style="margin: 0; font-size: 14px; color: #555">Clase {{ k.n }} · {{ k.tema }}</p>
+            <h3 style="margin: 4px 0 0; font-family: Montserrat, sans-serif; font-size: 19px">{{ k.titulo }}</h3>
+            <p style="margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #444">{{ k.detalle }}</p>
+          </div>
+          <sc-if value="{{ k.cerrada }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center">
+            <sc-if value="{{ k.tiene }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="btn" id="res-{{ k.n }}" onClick="{{ k.verRespuestas }}" aria-expanded="{{ k.abierta }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Ver respuestas</button>
+              <button type="button" class="lk" id="ed-{{ k.n }}" onClick="{{ k.editar }}" aria-label="Editar la evaluación de la clase {{ k.n }}">Editar</button>
+              <a href="{{ k.previa }}" class="lk" style="display: inline-flex; align-items: center">Vista previa</a>
+              <button type="button" class="lk" id="bo-{{ k.n }}" onClick="{{ k.pedirBorrar }}" aria-label="Borrar la evaluación de la clase {{ k.n }}">Borrar</button>
+            </sc-if>
+            <sc-if value="{{ k.falta }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" id="ed-{{ k.n }}" onClick="{{ k.editar }}" aria-label="Crear la evaluación de la clase {{ k.n }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Crear evaluación</button></sc-if>
+          </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ k.conAlerta }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #E3D6B8; font-size: 15px; line-height: 1.5">{{ k.alerta }}</p></sc-if>
+
+        <sc-if value="{{ k.borrando }}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 14px 16px; border-radius: 10px; background: #EAD5BE; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <span style="flex: 1 1 300px; font-size: 15px; line-height: 1.5">{{ k.textoBorrar }}</span>
+          <button type="button" class="btn" id="si-{{ k.n }}" onClick="{{ k.borrar }}" disabled="{{ guardando }}" style="background: #8C2F1B; color: #fff; border: 0; cursor: pointer; font-family: inherit">Borrar</button>
+          <button type="button" class="btn" onClick="{{ k.cancelarBorrar }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Cancelar</button>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ k.abierta }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top: 1px solid #E8DFCC; display: flex; flex-direction: column">
+          <sc-if value="{{ k.sinGrupo }}" hint-placeholder-val="{{ false }}"><p style="margin: 14px 0 0; font-size: 15px; color: #555">Este curso todavía no tiene estudiantes habilitados.</p></sc-if>
+          <sc-for list="{{ k.grupo }}" as="g" hint-placeholder-count="2">
+            <div style="padding: 14px 0; border-bottom: 1px solid #E8DFCC; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere">
+              <span style="font-size: 16px"><strong>{{ g.nombre }}</strong><br><span style="font-size: 14px; color: #555">{{ g.estado }}</span></span>
+              <sc-if value="{{ g.envio }}" hint-placeholder-val="{{ true }}">
+              <details><summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: underline">Leer sus respuestas</summary>
+                <ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.5">
+                  <sc-for list="{{ g.items }}" as="x" hint-placeholder-count="3"><li><span style="white-space: pre-line">{{ x.texto }}</span><br><strong style="white-space: pre-line">{{ x.respuesta }}</strong> <span style="color: #555">{{ x.marca }}</span></li></sc-for>
+                </ol>
+              </details>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        </sc-if>
+
+        <sc-if value="{{ k.editando }}" hint-placeholder-val="{{ false }}">
+        <form onSubmit="{{ guardar }}" style="border-top: 1px solid #E8DFCC; padding-top: 18px; display: flex; flex-direction: column; gap: 18px">
+          <label class="lab" for="{{ b.id }}-nombre">Nombre<input id="{{ b.id }}-nombre" class="in" value="{{ b.nombre }}" required maxlength="120"></label>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px">
+            <label class="lab" for="{{ b.id }}-abre" style="flex: 1 1 240px">Se abre (opcional)<input id="{{ b.id }}-abre" class="in" type="datetime-local" value="{{ b.abre }}"><span style="font-weight: 400; color: #555">Vacío: se puede hacer desde ahora.</span></label>
+            <label class="lab" for="{{ b.id }}-cierra" style="flex: 1 1 240px">Fecha límite (opcional)<input id="{{ b.id }}-cierra" class="in" type="datetime-local" value="{{ b.cierra }}"><span style="font-weight: 400; color: #555">Después se puede enviar igual, pero figura fuera de plazo.</span></label>
+          </div>
+          <label class="lab" for="{{ b.id }}-ind">Indicaciones (opcional)<textarea id="{{ b.id }}-ind" class="in" rows="3" maxlength="2000" style="padding: 10px 12px; resize: vertical">{{ b.indicaciones }}</textarea></label>
+          <sc-if value="{{ b.fijas }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #E3D6B8; font-size: 15px; line-height: 1.5">Ya hay estudiantes que la enviaron, así que las preguntas no se pueden cambiar.</p></sc-if>
+          <sc-if value="{{ b.libres }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ b.preguntas }}" as="p" hint-placeholder-count="2">
+            <fieldset style="border: 1px solid #C9BEA6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <legend style="font-size: 15px; font-weight: 700; padding: 0 6px">Pregunta {{ p.num }} · {{ p.tipo }}</legend>
+              <textarea id="{{ p.id }}-t" class="in" rows="2" required maxlength="1000" aria-label="Texto de la pregunta {{ p.num }}" placeholder="Escribe la pregunta" style="padding: 10px 12px; resize: vertical">{{ p.texto }}</textarea>
+              <sc-if value="{{ p.conOpciones }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 14px; color: #555">Marca la opción correcta. Las que dejes vacías no aparecen.</span>
+              <sc-for list="{{ p.opciones }}" as="o" hint-placeholder-count="4">
+                <div style="display: flex; gap: 12px; align-items: center"><input type="radio" id="{{ o.id }}-ok" name="{{ p.id }}-ok" checked="{{ o.si }}" aria-label="La opción {{ o.letra }} es la correcta" style="width: 20px; height: 20px; flex-shrink: 0; margin: 12px 4px; accent-color: #375B2B"><input id="{{ o.id }}" class="in" value="{{ o.texto }}" maxlength="300" aria-label="Opción {{ o.letra }}" placeholder="Opción {{ o.letra }}"></div>
+              </sc-for>
+              </sc-if>
+              <div><button type="button" class="lk" onClick="{{ p.quitar }}" aria-label="Quitar la pregunta {{ p.num }}">Quitar pregunta</button></div>
+            </fieldset>
+          </sc-for>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <button type="button" class="btn" id="mas-opciones" onClick="{{ b.masOpciones }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Agregar pregunta con opciones</button>
+            <button type="button" class="btn" id="mas-escrita" onClick="{{ b.masEscrita }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Agregar pregunta de respuesta escrita</button>
+          </div>
+          </sc-if>
+          <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <button type="submit" class="btn" disabled="{{ guardando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">{{ textoGuardar }}</button>
+            <button type="button" class="btn" onClick="{{ cancelar }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">Cancelar</button>
+          </div>
+        </form>
+        </sc-if>
+      </article>
+    </sc-for>
+    </sc-if>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Zoom · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.serie = 0; // para que cada campo del formulario tenga un id que no se repite
+    this.state = { cargando: true, error: '', sesion: null, materias: [], codigo: '', evals: {}, alumnos: {}, borrador: null, viendo: '', borrando: '', guardando: false, aviso: '', avisoLista: '', hecho: '' };
+    PYPAcceso.exigir().then(s => {
+      if (!s.admin && !s.clases.length) { location.replace('index.html'); return; }
+      this.state.sesion = s;
+      return PYPAcceso.contenido(s).then(h => {
+        const materias = PYP.armar(h, PYP.ahora()).materias.filter(m => PYPAcceso.sinBloqueo(s, m.codigo));
+        this.state.materias = materias;
+        if (!materias.length) { this.setState({ cargando: false, error: 'Todavía no hay cursos publicados para mostrar.' }); return; }
+        return this.elegirCurso(materias[0]);
+      });
+    }).catch(e => this.falla(e));
+  }
+  falla(e) {
+    console.error('Palo & Palo:', e.code || e.message);
+    this.setState({ cargando: false, error: e.code === 'permission-denied' ? 'Falta pegar las reglas nuevas en Firebase para usar las evaluaciones.' : 'No pudimos cargar los datos. Revisa tu conexión y recarga la página.' });
+  }
+  elegirCurso(m) {
+    this.setState({ codigo: m.codigo, cargando: true, error: '', borrador: null, viendo: '', borrando: '', hecho: '', avisoLista: '' });
+    return Promise.all([PYPAcceso.evaluaciones(m.codigo), PYPAcceso.alumnos(m.codigo)]).then(([evals, alumnos]) => {
+      if (this.state.codigo === m.codigo) this.setState({ evals, alumnos, cargando: false });
+    });
+  }
+  pregunta(texto, opciones, correcta) { return { id: 'q' + (++this.serie), texto, opciones, correcta }; }
+  editar(clase) {
+    const e = this.state.evals[PYPAcceso.idClase(clase)];
+    const local = f => { if (!f) return ''; const d = f.toDate(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+    const cuatro = l => l.concat(Array(Math.max(0, 4 - l.length)).fill(''));
+    this.setState({ viendo: '', borrando: '', hecho: '', aviso: '', avisoLista: '', borrador: {
+      id: 'e' + (++this.serie), clase, nombre: e ? e.nombre : 'Evaluación de la clase ' + clase, indicaciones: e ? e.indicaciones : '',
+      abre: e ? local(e.abre) : '', cierra: e ? local(e.cierra) : '', fijas: !!e && Object.keys(e.envios).length > 0,
+      preguntas: e ? e.preguntas.map((p, i) => this.pregunta(p.texto, p.opciones.length ? cuatro(p.opciones) : [], e.respuestas[i])) : [this.pregunta('', cuatro([]), '')]
+    } });
+  }
+  guardar(ev) {
+    ev.preventDefault();
+    const t = this.state, b = t.borrador, valor = id => document.getElementById(id).value.trim();
+    if (t.guardando) return;
+    const fecha = id => { const x = valor(b.id + id); return x ? new Date(x) : null; };
+    const e = { nombre: valor(b.id + '-nombre'), indicaciones: valor(b.id + '-ind'), abre: fecha('-abre'), cierra: fecha('-cierra') };
+    const mal = aviso => this.setState({ aviso });
+    if (!e.nombre) return mal('Escribe el nombre de la evaluación.');
+    if (e.abre && e.cierra && e.cierra <= e.abre) return mal('La fecha límite tiene que ser posterior a la apertura.');
+    let respuestas = [];
+    if (b.fijas) { e.preguntas = t.evals[PYPAcceso.idClase(b.clase)].preguntas; respuestas = t.evals[PYPAcceso.idClase(b.clase)].respuestas; }
+    else {
+      if (!b.preguntas.length) return mal('Agrega al menos una pregunta.');
+      if (b.preguntas.length > 50) return mal('Una evaluación puede tener hasta 50 preguntas.');
+      e.preguntas = [];
+      for (let i = 0; i < b.preguntas.length; i++) {
+        const p = b.preguntas[i], texto = valor(p.id + '-t'), opciones = [];
+        let correcta = '';
+        if (!texto) return mal('Escribe el texto de la pregunta ' + (i + 1) + '.');
+        p.opciones.forEach((_, j) => {
+          const o = valor(p.id + '-' + j);
+          if (!o) return;
+          if (document.getElementById(p.id + '-' + j + '-ok').checked) correcta = String(opciones.length);
+          opciones.push(o);
+        });
+        if (p.opciones.length && opciones.length < 2) return mal('La pregunta ' + (i + 1) + ' necesita al menos dos opciones.');
+        if (p.opciones.length && !correcta) return mal('Marca cuál es la opción correcta de la pregunta ' + (i + 1) + '.');
+        e.preguntas.push({ texto, opciones }); respuestas.push(correcta);
+      }
+    }
+    this.setState({ guardando: true, aviso: '' });
+    PYPAcceso.guardarEvaluacion(t.codigo, b.clase, e, respuestas).then(() => PYPAcceso.evaluaciones(t.codigo))
+      .then(evals => this.setState({ evals, borrador: null, guardando: false, hecho: 'Se guardó la evaluación de la clase ' + b.clase + '.' }))
+      .catch(err => { console.error('Palo & Palo:', err.code || err.message); this.setState({ guardando: false, aviso: 'No se guardó la evaluación. Revisa tu conexión y vuelve a intentarlo.' }); });
+  }
+  borrar(clase) {
+    const codigo = this.state.codigo;
+    this.setState({ guardando: true, avisoLista: '' });
+    PYPAcceso.borrarEvaluacion(codigo, clase).then(() => PYPAcceso.evaluaciones(codigo))
+      .then(evals => this.setState({ evals, borrando: '', guardando: false, hecho: 'Se borró la evaluación de la clase ' + clase + '.' }))
+      .catch(err => { console.error('Palo & Palo:', err.code || err.message); this.setState({ guardando: false, avisoLista: 'No se borró la evaluación. Revisa tu conexión y vuelve a intentarlo.' }); });
+  }
+  renderVals() {
+    const t = this.state, m = t.materias.find(x => x.codigo === t.codigo);
+    const color = si => ({ activo: String(si), bg: si ? '#1D3623' : '#FBF7EF', fg: si ? '#fff' : '#111' });
+    const v = {
+      cargando: t.cargando, error: !!t.error, textoError: t.error, listo: !t.cargando && !t.error && !!m,
+      admin: !!(t.sesion && t.sesion.admin), salir: ev => { ev.preventDefault(); PYPAcceso.salir(); }, aviso: t.aviso, avisoLista: t.avisoLista, hecho: t.hecho
+    };
+    if (!v.listo) return v;
+    v.curso = m.nombre; v.variosCursos = t.materias.length > 1; v.sinClases = !m.clases.length;
+    v.cursos = t.materias.map(x => Object.assign(color(x === m), { id: 'curso-' + x.codigo, nombre: x.nombre, elegir: () => this.elegirCurso(x).catch(e => this.falla(e)) }));
+    const b = t.borrador, letras = 'ABCDEFGHIJ';
+    v.guardando = t.guardando; v.textoGuardar = t.guardando ? 'Guardando…' : 'Guardar evaluación';
+    v.guardar = ev => this.guardar(ev); v.cancelar = () => this.setState({ borrador: null, aviso: '' });
+    if (b) {
+      const agregar = opciones => () => { b.preguntas.push(this.pregunta('', opciones, '')); this.setState({ aviso: '' }); document.getElementById(b.preguntas[b.preguntas.length - 1].id + '-t').focus(); };
+      v.b = Object.assign({}, b, {
+        libres: !b.fijas, masOpciones: agregar(['', '', '', '']), masEscrita: agregar([]),
+        preguntas: b.preguntas.map((p, i) => ({
+          id: p.id, num: i + 1, texto: p.texto, conOpciones: p.opciones.length > 0, tipo: p.opciones.length ? 'con opciones' : 'respuesta escrita',
+          opciones: p.opciones.map((o, j) => ({ id: p.id + '-' + j, letra: letras[j], texto: o, si: p.correcta === String(j) })),
+          quitar: () => { b.preguntas.splice(i, 1); this.setState({ aviso: '' }); }
+        }))
+      });
+    }
+    const gente = Object.keys(t.alumnos).map(uid => ({ uid, nombre: t.alumnos[uid].nombre })).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
+    v.clases = m.clases.map((c, i) => {
+      const e = t.evals[PYPAcceso.idClase(c.n)], sig = m.clases[i + 1], abre = e && e.abre ? e.abre.toDate() : null, cierra = e && e.cierra ? e.cierra.toDate() : null;
+      const editando = !!b && b.clase === c.n, enviaron = e ? gente.filter(g => e.envios[g.uid]).length : 0;
+      const k = {
+        n: c.n, tema: c.tema, tiene: !!e, falta: !e, editando, cerrada: !b, abierta: !!e && t.viendo === c.n, borrando: t.borrando === c.n,
+        titulo: e ? e.nombre : 'Sin evaluación', previa: 'evaluacion.html?m=' + encodeURIComponent(m.codigo) + '&c=' + encodeURIComponent(c.n),
+        detalle: !e ? '' : [PYP.cuantos(e.preguntas.length, 'pregunta', 'preguntas'), abre ? 'Se abre el ' + PYP.momento(abre) : 'Abierta desde que se guardó', cierra ? 'Límite: ' + PYP.momento(cierra) : 'Sin fecha límite',
+          'La enviaron ' + enviaron + ' de ' + PYP.cuantos(gente.length, 'estudiante', 'estudiantes')].join(' · '),
+        editar: () => this.editar(c.n), verRespuestas: () => this.setState({ viendo: t.viendo === c.n ? '' : c.n, borrando: '', hecho: '' }),
+        pedirBorrar: () => this.setState({ borrando: c.n, viendo: '', hecho: '' }), cancelarBorrar: () => this.setState({ borrando: '' }), borrar: () => this.borrar(c.n),
+        textoBorrar: 'Se borra la evaluación' + (enviaron ? ' con las respuestas de ' + PYP.cuantos(enviaron, 'estudiante', 'estudiantes') : '') + ' y deja de bloquear las clases que siguen.'
+      };
+      k.conAlerta = !!(abre && sig && sig.cuando && abre >= sig.cuando);
+      if (k.conAlerta) k.alerta = 'Se abre después de que empieza la clase ' + sig.n + ' (' + PYP.cuando(sig) + '), así que nadie podrá entrar en vivo a esa clase.';
+      if (k.abierta) {
+        k.sinGrupo = !gente.length;
+        k.grupo = gente.map(g => {
+          const x = e.envios[g.uid];
+          if (!x) return { nombre: g.nombre, estado: 'Todavía no la envió', envio: false };
+          const r = PYP.corregir(e.preguntas, e.respuestas, x.respuestas), cuando = x.enviado.toDate();
+          return { nombre: g.nombre, envio: true, estado: ['Enviada el ' + PYP.momento(cuando) + (cierra && cuando > cierra ? ', fuera de plazo' : ''), r.texto, r.escritas ? PYP.cuantos(r.escritas, 'respuesta escrita', 'respuestas escritas') : ''].filter(Boolean).join(' · '),
+            items: r.items.map(y => ({ texto: y.texto, respuesta: y.respuesta, marca: y.bien ? '✓ Correcta' : y.mal ? '✗ La correcta es: ' + y.correcta : '' })) };
+        });
+      }
+      return k;
+    });
+    return v;
+  }
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
+<script src="dc.js"></script>
+</body>
+</html>

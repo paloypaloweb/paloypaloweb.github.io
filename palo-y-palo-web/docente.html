@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Progreso de estudiantes</title>
+<title>Espacio del docente</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="img/logo-oscuro.png">
 </head>
@@ -21,6 +21,9 @@ a{color:#1D3623}a:hover{color:#444}
 .btn:hover{filter:brightness(0.95)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .in{min-height:44px;padding:0 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:15px;background:#FBF7EF;color:#111;box-sizing:border-box;width:100%}
+.aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);margin:0;padding:14px 20px;border-radius:12px;color:#fff;font-size:16px;font-weight:600;line-height:1.4;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;box-shadow:0 6px 24px rgba(0,0,0,.3);pointer-events:none}.aviso:empty{display:none}
+.campo .in{font-weight:400}
+.campo{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;min-width:0}
 .in:focus{outline:3px solid #809D71;outline-offset:1px}
 </style>
 </helmet>
@@ -31,13 +34,14 @@ a{color:#1D3623}a:hover{color:#444}
       <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
         <a href="index.html">Ver la web de clases</a>
         <a href="docente.html" aria-current="page" style="background: #375B2B">Mis estudiantes</a>
+        <a href="evaluaciones.html">Evaluaciones</a>
         <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
         <a href="#" onClick="{{ salir }}">Salir</a>
       </nav>
     </div>
   </header>
   <main style="max-width: 1000px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
-    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">Mis estudiantes</h1>
+    <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.1">Espacio del docente</h1>
     <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando…</p></sc-if>
     <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">{{ textoError }}</p></sc-if>
     <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
@@ -52,14 +56,71 @@ a{color:#1D3623}a:hover{color:#444}
       <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px; line-height: 1.2">{{ curso }}</h2>
       <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #444">{{ resumen }}</p>
     </section>
-    <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; padding: 24px; font-size: 16px; line-height: 1.5; color: #444">Este curso todavía no tiene estudiantes habilitados. Aparecen aquí cuando la administración les da acceso.</p></sc-if>
-    <sc-if value="{{ hayGrupo }}" hint-placeholder-val="{{ true }}">
     <div role="group" aria-label="Qué ver" style="display: flex; flex-wrap: wrap; gap: 8px">
       <sc-for list="{{ vistas }}" as="f" hint-placeholder-count="2">
         <button type="button" id="{{ f.id }}" class="btn" onClick="{{ f.elegir }}" aria-pressed="{{ f.activo }}" style="background: {{ f.bg }}; color: {{ f.fg }}; border: 1px solid #C9BEA6; cursor: pointer; font-family: inherit">{{ f.nombre }}</button>
       </sc-for>
     </div>
-    <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
+    <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ avisoArriba }}</p>
+    <sc-if value="{{ vacio }}" hint-placeholder-val="{{ false }}"><p class="card" style="margin: 0; padding: 24px; font-size: 16px; line-height: 1.5; color: #444">Este curso todavía no tiene estudiantes habilitados. Aparecen aquí cuando la administración les da acceso.</p></sc-if>
+    <sc-if value="{{ enContenido }}" hint-placeholder-val="{{ false }}">
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 22px">Clases y materiales</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #444">Lo que guardas aquí lo ven tus estudiantes enseguida. Sube los videos y archivos a Google Drive o YouTube y pega el link. En Drive, compártelo como «Cualquier persona con el enlace».</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" id="clase-nueva" class="btn" onClick="{{ nueva }}" aria-expanded="{{ creando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Agregar clase</button>
+          <a class="btn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" style="border: 1px solid #375B2B">Abrir Google Drive</a>
+        </div>
+      </div>
+      <sc-for list="{{ fichas }}" as="k" hint-placeholder-count="3">
+        <article class="card" style="overflow: hidden">
+          <button type="button" id="{{ k.id }}" onClick="{{ k.abrir }}" aria-expanded="{{ k.abierta }}" style="width: 100%; min-height: 64px; padding: 14px 20px; background: transparent; border: 0; cursor: pointer; font: inherit; color: #111; text-align: left; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center">
+            <span style="flex: 1 1 260px; min-width: 0; font-size: 16px; overflow-wrap: anywhere"><strong>{{ k.titulo }}</strong> · {{ k.tema }}</span>
+            <span style="font-size: 14px; color: #555">{{ k.resumen }}</span>
+          </button>
+          <sc-if value="{{ k.desplegada }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E8DFCC; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 24px">
+            <form onSubmit="{{ k.guardar }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+              <sc-if value="{{ k.esNueva }}" hint-placeholder-val="{{ false }}"><label class="campo">Número de clase<input id="{{ k.c.n }}" class="in" value="{{ k.numero }}" inputmode="numeric" pattern="[0-9]{1,3}" title="Solo números" required></label></sc-if>
+              <label class="campo">Tema<input id="{{ k.c.tema }}" class="in" value="{{ k.v.tema }}" maxlength="200" required></label>
+              <label class="campo">Fecha<input id="{{ k.c.fecha }}" class="in" type="date" value="{{ k.v.fecha }}"></label>
+              <label class="campo">Hora<input id="{{ k.c.hora }}" class="in" type="time" value="{{ k.v.hora }}"></label>
+              <label class="campo">Link de la clase en vivo<input id="{{ k.c.vivo }}" class="in" value="{{ k.v.vivo }}" maxlength="1000" placeholder="https://"></label>
+              <label class="campo" style="grid-column: 1 / -1">Contenidos<textarea id="{{ k.c.contenidos }}" class="in" rows="5" maxlength="5000" style="padding: 10px 12px; resize: vertical">{{ k.v.contenidos }}</textarea></label>
+              <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px">
+                <button type="submit" class="btn" disabled="{{ guardando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">Guardar clase</button>
+                <sc-if value="{{ k.sePuedeQuitar }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{ k.quitar }}" disabled="{{ guardando }}" style="background: transparent; color: #8C2F1B; border: 1px solid #8C2F1B; cursor: pointer; font-family: inherit">{{ k.textoQuitar }}</button></sc-if>
+              </div>
+            </form>
+            <sc-if value="{{ k.existe }}" hint-placeholder-val="{{ true }}">
+            <sc-for list="{{ k.listas }}" as="l" hint-placeholder-count="2">
+            <div>
+              <h3 style="margin: 0 0 4px; font-size: 16px">{{ l.titulo }}</h3>
+              <sc-for list="{{ l.items }}" as="x" hint-placeholder-count="1">
+                <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; min-height: 44px; padding: 6px 0; border-bottom: 1px solid #E8DFCC">
+                  <span style="flex: 1 1 260px; min-width: 0; font-size: 15px; overflow-wrap: anywhere"><strong>{{ x.nombre }}</strong><br><span style="font-size: 14px; color: #555">{{ x.detalle }}</span></span>
+                  <sc-if value="{{ x.propio }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ x.quitar }}" disabled="{{ guardando }}" aria-label="Quitar {{ x.nombre }}" style="min-height: 44px; padding: 0; background: transparent; border: 0; color: #1D3623; text-decoration: underline; font: inherit; font-size: 15px; cursor: pointer">Quitar</button></sc-if>
+                </div>
+              </sc-for>
+              <form onSubmit="{{ l.agregar }}" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding-top: 12px">
+                <sc-if value="{{ l.conTipo }}" hint-placeholder-val="{{ true }}"><label class="campo" style="flex: 0 1 110px">Tipo<select id="{{ l.idTipo }}" class="in"><sc-for list="{{ tipos }}" as="o" hint-placeholder-count="5"><option value="{{ o }}">{{ o }}</option></sc-for></select></label></sc-if>
+                <label class="campo" style="flex: 1 1 180px">Nombre<input id="{{ l.idNombre }}" class="in" maxlength="120" required></label>
+                <sc-if value="{{ l.conFecha }}" hint-placeholder-val="{{ false }}"><label class="campo" style="flex: 0 1 160px">Fecha límite<input id="{{ l.idFecha }}" class="in" type="date" required></label></sc-if>
+                <label class="campo" style="flex: 1 1 200px">Link<input id="{{ l.idLink }}" class="in" maxlength="1000" placeholder="https://" required></label>
+                <button type="submit" class="btn" disabled="{{ guardando }}" style="background: transparent; color: #1D3623; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ l.boton }}</button>
+              </form>
+            </div>
+            </sc-for>
+            </sc-if>
+          </div>
+          </sc-if>
+        </article>
+      </sc-for>
+      <p role="alert" class="aviso" style="background: #8C2F1B">{{ aviso }}</p>
+      <p role="status" class="aviso" style="background: #1D3623">{{ hecho }}</p>
+    </section>
+    </sc-if>
 
     <sc-if value="{{ enAsistencia }}" hint-placeholder-val="{{ false }}">
     <section class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
@@ -131,7 +192,6 @@ a{color:#1D3623}a:hover{color:#444}
     </section>
     </sc-if>
     </sc-if>
-    </sc-if>
   </main>
 
   <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
@@ -146,14 +206,11 @@ a{color:#1D3623}a:hover{color:#444}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { cargando: true, error: '', sesion: null, materias: [], codigo: '', grupo: [], vista: 'progreso', clase: null, abierto: '', aviso: '', guardado: '' };
+    this.state = { cargando: true, error: '', sesion: null, materias: [], codigo: '', grupo: [], vista: 'progreso', clase: null, abierto: '', aviso: '', guardado: '', editando: '', guardando: false, hecho: '' };
     PYPAcceso.exigir().then(s => {
       if (!s.admin && !s.clases.length) { location.replace('index.html'); return; }
       this.state.sesion = s;
-      return PYPAcceso.contenido(s).then(h => {
-        // Un docente también puede ser estudiante de otro curso: aquí van solo los que da
-        const materias = PYP.armar(h, PYP.ahora()).materias.filter(m => s.admin || s.clases.includes(m.codigo));
-        this.state.materias = materias;
+      return this.cargarMaterias().then(materias => {
         if (!materias.length) { this.setState({ cargando: false, error: 'Todavía no hay cursos publicados para mostrar.' }); return; }
         return this.elegirCurso(materias[0]);
       });
@@ -163,10 +220,23 @@ class Component extends DCLogic {
     console.error('Palo & Palo:', e.code || e.message);
     this.setState({ cargando: false, error: e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas en Firebase para ver el progreso.' : 'No pudimos cargar los datos. Revisa tu conexión y recarga la página.' });
   }
+  // Un docente también puede ser estudiante de otro curso: aquí van solo los que da
+  cargarMaterias() {
+    const s = this.state.sesion;
+    return PYPAcceso.contenido(s).then(h => this.state.materias = PYP.armar(h, PYP.ahora()).materias.filter(m => s.admin || s.clases.includes(m.codigo)));
+  }
+  // Guarda un cambio del contenido y vuelve a leer el curso. Devuelve true si salió bien.
+  guardarContenido(accion, hecho) {
+    this.setState({ guardando: true, aviso: '', hecho: '' });
+    return accion.then(() => this.cargarMaterias()).then(() => { this.setState({ guardando: false, hecho }); return true; }).catch(e => {
+      console.error('Palo & Palo:', e.code || e.message);
+      this.setState({ guardando: false, aviso: e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas en Firebase para guardar clases.' : 'No se guardó el cambio. Revisa tu conexión y vuelve a intentarlo.' });
+    });
+  }
   elegirCurso(m) {
     // La asistencia empieza en la última clase dada
     const dadas = m.clases.filter(c => c.pasada), clase = dadas[dadas.length - 1] || m.clases[0];
-    this.setState({ codigo: m.codigo, cargando: true, error: '', grupo: [], abierto: '', aviso: '', clase: clase ? clase.n : null });
+    this.setState({ codigo: m.codigo, cargando: true, error: '', grupo: [], abierto: '', aviso: '', editando: '', hecho: '', clase: clase ? clase.n : null });
     return PYPAcceso.grupo(m.codigo).then(grupo => { if (this.state.codigo === m.codigo) this.setState({ grupo, cargando: false }); });
   }
   // Muestra el cambio enseguida y lo deshace si no se pudo guardar
@@ -190,6 +260,69 @@ class Component extends DCLogic {
       this.setState({ aviso: 'No se guardó el cambio de ' + e.nombre + '. Revisa tu conexión y vuelve a intentarlo.' });
     });
   }
+  // Pestaña "Clases y materiales"
+  contenido(m) {
+    const t = this.state, val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    const iso = d => d ? d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) : '';
+    const comoHoja = s => s.split('-').reverse().join('/'); // 2026-12-30 → 30/12/2026
+    const hora = s => { const x = /^(\d{1,2})[:.](\d{2})/.exec(s || ''); return x ? ('0' + x[1]).slice(-2) + ':' + x[2] : ''; };
+    const avisar = aviso => this.setState({ aviso, hecho: '' });
+    const linkMalo = s => s && !PYP.link(s);
+    const ficha = c => {
+      const nueva = !c, clave = nueva ? 'nueva' : c.n, abierta = t.editando === clave, id = x => ['f', m.codigo, clave, x].join('-');
+      const campos = { n: id('n'), tema: id('tema'), fecha: id('fecha'), hora: id('hora'), vivo: id('vivo'), contenidos: id('contenidos') };
+      const h = (c && c.hoja) || {}, entregas = nueva ? [] : m.entregas.filter(e => String(e.clase).trim().toLowerCase() === c.n.trim().toLowerCase());
+      const agregar = (lista, item, limpiar, hecho) => {
+        const ya = lista === 'materiales' ? c.materiales : entregas;
+        if (ya.some(x => x.nombre === item[lista === 'materiales' ? 'nombre' : 'entrega'])) return avisar('Esta clase ya tiene algo con ese nombre. Usa otro.');
+        if (linkMalo(item.link)) return avisar('Revisa el link: tiene que empezar con https://');
+        this.guardarContenido(PYPAcceso.cambiarAporte(m.codigo, c.n, lista, item), hecho).then(ok => { if (ok) limpiar.forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; }); });
+      };
+      const quitar = (lista, x) => () => this.guardarContenido(PYPAcceso.cambiarAporte(m.codigo, c.n, lista, x.propio, true), 'Quitaste «' + x.nombre + '».');
+      return {
+        id: id('abrir'), titulo: nueva ? 'Clase nueva' : 'Clase ' + c.n, tema: nueva ? 'completa los datos' : c.tema, esNueva: nueva, existe: !nueva,
+        resumen: nueva ? '' : (c.cuando ? PYP.conDia(c.cuando) + (c.hora ? ' · ' + c.hora : '') : 'Fecha por confirmar') + ' · ' + (c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material'),
+        abierta: String(abierta), desplegada: abierta, abrir: () => this.setState({ editando: abierta ? '' : clave, aviso: '', hecho: '' }),
+        c: campos, numero: 1 + m.clases.reduce((n, x) => Math.max(n, parseInt(x.n, 10) || 0), 0),
+        // Una clase nueva propone el mismo link en vivo que la última
+        v: nueva ? { vivo: (m.clases[m.clases.length - 1] || {}).vivo } : { tema: c.tema === 'Tema por confirmar' ? '' : c.tema, fecha: iso(c.cuando), hora: c.hora, vivo: c.vivoPropio, contenidos: c.contenidos },
+        guardar: ev => {
+          ev.preventDefault();
+          const n = nueva ? String(parseInt(val(campos.n), 10)) : c.n, vivo = val(campos.vivo), f = val(campos.fecha), hs = val(campos.hora), tema = val(campos.tema), cont = val(campos.contenidos);
+          if (nueva && m.clases.some(x => x.n.trim() === n)) return avisar('La clase ' + n + ' ya existe. Ábrela en la lista para cambiarla.');
+          if (linkMalo(vivo)) return avisar('Revisa el link de la clase en vivo: tiene que empezar con https://');
+          if (hs && !f) return avisar('Para poner la hora, elige también la fecha.');
+          // Lo que es igual a la hoja se guarda vacío, para que un cambio en la hoja se siga viendo
+          const si = (x, deHoja) => x === (deHoja || '') ? '' : x;
+          this.guardarContenido(PYPAcceso.guardarClase(m.codigo, {
+            clase: n, tema: si(tema, h.tema), fecha: f === iso(PYP.fecha(h.fecha)) ? '' : comoHoja(f), hora: si(hs, hora(h.hora)),
+            'link en vivo': si(vivo, PYP.link(h['link en vivo'])), contenidos: si(cont, (h.contenidos || '').trim())
+          }), 'Clase ' + n + ' guardada.').then(ok => { if (ok && nueva) this.setState({ editando: n }); });
+        },
+        sePuedeQuitar: !nueva && !c.hoja, textoQuitar: t.quitando === clave ? 'Sí, quitar la clase y sus materiales' : 'Quitar clase',
+        quitar: () => {
+          if (t.quitando !== clave) return this.setState({ quitando: clave });
+          this.state.quitando = '';
+          this.guardarContenido(PYPAcceso.quitarClase(m.codigo, c.n), 'Quitaste la clase ' + c.n + '.').then(ok => { if (ok) this.setState({ editando: '' }); });
+        },
+        listas: nueva ? [] : [{
+          titulo: 'Materiales', conTipo: true, conFecha: false, boton: 'Agregar material', idTipo: id('mt'), idNombre: id('mn'), idLink: id('ml'),
+          items: c.materiales.map(x => ({ nombre: x.nombre, detalle: x.tipo + ' · ' + x.donde + (x.propio ? '' : ' · Cargado desde la hoja'), propio: !!x.propio, quitar: quitar('materiales', x) })),
+          agregar: ev => { ev.preventDefault(); agregar('materiales', { tipo: val(id('mt')), nombre: val(id('mn')), link: val(id('ml')) }, [id('mn'), id('ml')], 'Material agregado.'); }
+        }, {
+          titulo: 'Entregas', conTipo: false, conFecha: true, boton: 'Agregar entrega', idNombre: id('en'), idFecha: id('ef'), idLink: id('el'),
+          items: entregas.map(x => ({ nombre: x.nombre, detalle: (x.cuando ? 'Hasta el ' + PYP.conDia(x.cuando) : 'Fecha por confirmar') + (x.propio ? '' : ' · Cargada desde la hoja'), propio: !!x.propio, quitar: quitar('entregas', x) })),
+          agregar: ev => { ev.preventDefault(); agregar('entregas', { entrega: val(id('en')), 'fecha limite': comoHoja(val(id('ef'))), link: val(id('el')) }, [id('en'), id('ef'), id('el')], 'Entrega agregada.'); }
+        }]
+      };
+    };
+    const creando = t.editando === 'nueva';
+    return {
+      guardando: t.guardando, hecho: t.hecho, tipos: PYP.TIPOS, creando: String(creando),
+      nueva: () => this.setState({ editando: creando ? '' : 'nueva', aviso: '', hecho: '' }),
+      fichas: (creando ? [ficha(null)] : []).concat(m.clases.map(ficha))
+    };
+  }
   renderVals() {
     const t = this.state, m = t.materias.find(x => x.codigo === t.codigo);
     const color = si => ({ activo: String(si), bg: si ? '#1D3623' : '#FBF7EF', fg: si ? '#fff' : '#111' });
@@ -209,9 +342,11 @@ class Component extends DCLogic {
     v.resumen = PYP.cuantos(gente.length, 'estudiante', 'estudiantes') + ' · ' + PYP.cuantos(m.dadas, 'clase dada', 'clases dadas') + ' de ' + m.total + (gente.length ? ' · Progreso promedio: ' + promedio + '%' : '');
     v.variosCursos = t.materias.length > 1;
     v.cursos = t.materias.map(x => Object.assign(color(x === m), { id: 'curso-' + x.codigo, nombre: x.nombre, elegir: () => this.elegirCurso(x).catch(e => this.falla(e)) }));
-    v.vacio = !gente.length; v.hayGrupo = !!gente.length;
-    v.vistas = [['progreso', 'Progreso'], ['asistencia', 'Tomar asistencia']].map(([id, nombre]) => Object.assign(color(t.vista === id), { id: 'ver-' + id, nombre, elegir: () => this.setState({ vista: id }) }));
-    v.enProgreso = t.vista === 'progreso'; v.enAsistencia = t.vista === 'asistencia';
+    v.vacio = !gente.length && t.vista !== 'contenido';
+    v.vistas = [['progreso', 'Progreso'], ['asistencia', 'Tomar asistencia'], ['contenido', 'Clases y materiales']].map(([id, nombre]) => Object.assign(color(t.vista === id), { id: 'ver-' + id, nombre, elegir: () => this.setState({ vista: id, aviso: '', hecho: '' }) }));
+    v.enProgreso = t.vista === 'progreso' && !!gente.length; v.enAsistencia = t.vista === 'asistencia' && !!gente.length; v.enContenido = t.vista === 'contenido';
+    v.avisoArriba = v.enContenido ? '' : t.aviso;
+    Object.assign(v, this.contenido(m));
 
     const clase = m.clases.find(c => c.n === t.clase);
     v.clases = m.clases.map(c => Object.assign(color(c === clase), { id: 'clase-' + c.n, nombre: 'Clase ' + c.n, elegir: () => this.setState({ clase: c.n }) }));

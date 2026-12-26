@@ -129,6 +129,7 @@ class Component extends DCLogic {
       const x = this.state.progreso[m.codigo] || {}, p = PYP.progreso(m, x.avance, x.seguimiento), detalles = [];
       if (p.presentes + p.ausentes) detalles.push('Asistencia en vivo: ' + p.presentes + ' de ' + PYP.cuantos(p.presentes + p.ausentes, 'clase', 'clases'));
       p.entregas.filter(e => e.entregada).forEach(e => detalles.push(e.nombre + ': ' + (e.nota ? 'nota ' + e.nota : 'recibida')));
+      m.evaluaciones.forEach(e => detalles.push(e.nombre + ' (clase ' + e.clase + '): ' + e.texto));
       if (p.comentario) detalles.push('Comentario de tu docente: ' + p.comentario);
       return { nombre: m.nombre, href: m.href, pct: p.pct, txt: p.texto, detalles };
     }) : [];
