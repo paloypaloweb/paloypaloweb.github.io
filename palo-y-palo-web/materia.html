@@ -56,7 +56,7 @@ a{color:#1D3623}a:hover{color:#444}
       <div style="flex: 2 1 520px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; gap: 14px">
           <span style="flex-shrink: 0; width: 56px; height: 56px; border-radius: 14px; background: #1D3623; color: #809D71; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 22px">{{ m.sigla }}</span>
-          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em">{{ m.nombre }}</h1>
+          <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: clamp(28px, 7.5vw, 44px); line-height: 1.05; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere">{{ m.nombre }}</h1>
         </div>
         <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #444; max-width: 620px">{{ m.descripcion }}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -128,7 +128,7 @@ a{color:#1D3623}a:hover{color:#444}
               <sc-if value="{{ k.bloqueada }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8DFCC; border-radius: 12px; padding: 14px 16px">
                   <span style="flex: 1 1 240px; font-size: 15px; line-height: 1.5"><strong>Clase bloqueada.</strong> {{ k.motivo }}</span>
-                  <sc-if value="{{ k.conFalta }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.hrefFalta }}" style="background: #1D3623; color: #F2E9D8">Ir a esa evaluación</a></sc-if>
+                  <sc-if value="{{ k.conFalta }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.hrefFalta }}" style="background: #1D3623; color: #F2E9D8">Ir a la evaluación pendiente</a></sc-if>
                 </div>
               </sc-if>
               <sc-if value="{{ k.enVivo }}" hint-placeholder-val="{{ false }}">
@@ -269,7 +269,7 @@ class Component extends DCLogic {
       n: c.n, tema: c.tema, fecha: c.cuando ? PYP.corta(c.cuando) : 'Fecha por confirmar', cuando: c.cuando ? PYP.cuando(c) : '',
       estado: c.bloqueada ? 'Bloqueada' : c.pasada ? (c.grabada ? 'Grabada' : 'Clase dada') : c.proxima ? 'Próxima en vivo' : c.cuando ? 'Programada' : 'Por programar',
       estadoBg: c.bloqueada ? '#E8DFCC' : c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#E8DFCC', estadoFg: c.pasada && !c.bloqueada ? '#fff' : '#111',
-      bloqueada: c.bloqueada, motivo: c.motivo, conFalta: !!(c.falta && c.falta.disponible), hrefFalta: c.falta ? c.falta.href : '',
+      bloqueada: c.bloqueada, motivo: c.motivo, conFalta: !!c.falta, hrefFalta: c.falta ? c.falta.href : '',
       conEvaluacion: !!c.evaluacion && !c.bloqueada, e: c.evaluacion ? evaluacion(c.evaluacion) : null,
       cuenta: c.bloqueada ? '' : c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
       abierta: c.n === sel, enVivo: !!c.proxima && !c.bloqueada, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',

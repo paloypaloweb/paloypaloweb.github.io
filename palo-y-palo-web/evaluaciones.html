@@ -182,7 +182,7 @@ class Component extends DCLogic {
   }
   pregunta(texto, opciones, correcta) { return { id: 'q' + (++this.serie), texto, opciones, correcta }; }
   editar(clase) {
-    const e = this.state.evals[clase];
+    const e = this.state.evals[PYPAcceso.idClase(clase)];
     const local = f => { if (!f) return ''; const d = f.toDate(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
     const cuatro = l => l.concat(Array(Math.max(0, 4 - l.length)).fill(''));
     this.setState({ viendo: '', borrando: '', hecho: '', aviso: '', avisoLista: '', borrador: {
@@ -201,7 +201,7 @@ class Component extends DCLogic {
     if (!e.nombre) return mal('Escribe el nombre de la evaluación.');
     if (e.abre && e.cierra && e.cierra <= e.abre) return mal('La fecha límite tiene que ser posterior a la apertura.');
     let respuestas = [];
-    if (b.fijas) { e.preguntas = t.evals[b.clase].preguntas; respuestas = t.evals[b.clase].respuestas; }
+    if (b.fijas) { e.preguntas = t.evals[PYPAcceso.idClase(b.clase)].preguntas; respuestas = t.evals[PYPAcceso.idClase(b.clase)].respuestas; }
     else {
       if (!b.preguntas.length) return mal('Agrega al menos una pregunta.');
       if (b.preguntas.length > 50) return mal('Una evaluación puede tener hasta 50 preguntas.');
@@ -259,7 +259,7 @@ class Component extends DCLogic {
     }
     const gente = Object.keys(t.alumnos).map(uid => ({ uid, nombre: t.alumnos[uid].nombre })).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
     v.clases = m.clases.map((c, i) => {
-      const e = t.evals[c.n], sig = m.clases[i + 1], abre = e && e.abre ? e.abre.toDate() : null, cierra = e && e.cierra ? e.cierra.toDate() : null;
+      const e = t.evals[PYPAcceso.idClase(c.n)], sig = m.clases[i + 1], abre = e && e.abre ? e.abre.toDate() : null, cierra = e && e.cierra ? e.cierra.toDate() : null;
       const editando = !!b && b.clase === c.n, enviaron = e ? gente.filter(g => e.envios[g.uid]).length : 0;
       const k = {
         n: c.n, tema: c.tema, tiene: !!e, falta: !e, editando, cerrada: !b, abierta: !!e && t.viendo === c.n, borrando: t.borrando === c.n,

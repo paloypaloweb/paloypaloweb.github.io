@@ -59,13 +59,14 @@
   function ordenarClases(a, b) { return a.cuando && b.cuando ? a.cuando - b.cuando : (parseFloat(a.n) || 0) - (parseFloat(b.n) || 0); }
 
   /* Qué evaluación exige cada clase: la última que haya antes de ella. '' es sin bloqueo.
-     Como cada evaluación pertenece a una clase, también queda en orden: para hacer la 2 hay que haber enviado la 1. */
+     Las clases van por su id. Como cada evaluación pertenece a una clase, también queda en orden: para hacer la 2 hay que haber enviado la 1. */
   function cadena(filasClases, conEvaluacion) {
     var ultima = '', r = { requiere: {}, evaluaciones: [] };
     filasClases.map(function (c) { return { n: c.clase, cuando: fecha(c.fecha, c.hora) }; }).sort(ordenarClases).forEach(function (c) {
-      if (c.n in r.requiere) return;
-      r.requiere[c.n] = ultima;
-      if (conEvaluacion.indexOf(c.n) >= 0) { r.evaluaciones.push(c.n); ultima = c.n; }
+      var id = PYPAcceso.idClase(c.n);
+      if (id in r.requiere) return;
+      r.requiere[id] = ultima;
+      if (conEvaluacion.indexOf(id) >= 0) { r.evaluaciones.push(id); ultima = id; }
     });
     return r;
   }
@@ -89,17 +90,17 @@
     h.Clases.forEach(function (f) {
       var p = porCurso[claves[simple(f.codigo)]];
       if (!p || !f.clase) return;
-      if (!/^[\w\-]{1,20}$/.test(f.clase)) throw new Error('El número de clase "' + f.clase + '" solo puede tener letras sin tilde, números y guiones.');
-      if (p.clases[f.clase]) throw new Error('La clase ' + f.clase + ' del curso ' + f.codigo + ' está repetida en la pestaña Clases.');
+      var id = PYPAcceso.idClase(f.clase);
+      if (p.clases[id]) throw new Error('La clase ' + f.clase + ' del curso ' + f.codigo + ' está repetida en la pestaña Clases.');
       p.curso.clases.push(Object.assign({}, f, { contenidos: '', 'link en vivo': '' }));
-      p.clases[f.clase] = { clase: Object.assign({}, f, { 'link en vivo': f['link en vivo'] || p.vivo }), materiales: [], entregas: [] };
+      p.clases[id] = { clase: Object.assign({}, f, { 'link en vivo': f['link en vivo'] || p.vivo }), materiales: [], entregas: [] };
     });
     [['Materiales', 'materiales'], ['Entregas', 'entregas']].forEach(function (t) {
       h[t[0]].forEach(function (f) {
         var p = porCurso[claves[simple(f.codigo)]];
         if (!p) return;
-        var n = Object.keys(p.clases).filter(function (x) { return simple(x) === simple(f.clase); })[0];
-        if (n) p.clases[n][t[1]].push(f); else p.curso[t[1]].push(f);
+        var n = PYPAcceso.idClase(f.clase);
+        if (p.clases[n]) p.clases[n][t[1]].push(f); else p.curso[t[1]].push(f);
       });
     });
     return { porCurso: porCurso, catalogo: catalogo };
@@ -130,7 +131,7 @@
   function corta(d) { return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3); }
   function conDia(d) { return DIAS[d.getDay()] + ' ' + corta(d); }
   function hhmm(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function momento(d) { return d ? conDia(d) + ' a las ' + hhmm(d) : ''; }
+  function momento(d) { return d ? conDia(d).toLowerCase() + ' a las ' + hhmm(d) : ''; }
   function cuantos(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
   function donde(url) {
     if (!url) return 'Link pendiente';
@@ -160,7 +161,7 @@
       m.clases.push({
         n: c.clase, tema: c.tema || 'Tema por confirmar', contenidos: c.contenidos || '', cuando: d, hora: d && conHora ? hhmm(d) : '',
         fin: d ? (conHora ? new Date(+d + m.duracion * 60000) : new Date(+dia(d) + 864e5)) : null,
-        vivo: c.requiere ? '' : link(c['link en vivo']) || m.vivo, materia: m, materiales: [],
+        vivo: c.requiere ? '' : link(c['link en vivo']) || m.vivo, vivoPropio: link(c['link en vivo']), hoja: c.hoja || null, materia: m, materiales: [],
         bloqueada: !!c.requiere, requiere: c.requiere || ''
       });
     });
@@ -172,7 +173,7 @@
       var k = m.clases.filter(function (c) { return simple(c.n) === simple(x.clase); })[0];
       if (!k) return;
       var tipo = x.tipo.toUpperCase() || 'LINK', col = COLOR[tipo] || COLOR.LINK, url = link(x.link);
-      var mat = { id: k.n + ' | ' + (x.nombre || url), tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, bg: col[0], fg: col[1] };
+      var mat = { id: k.n + ' | ' + (x.nombre || url), tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, propio: x.propio || null, bg: col[0], fg: col[1] };
       k.materiales.push(mat);
       if (url) nuevos.push({ tipo: tipo, nombre: mat.nombre, donde: m.nombre + ' · Clase ' + k.n, href: m.href + '&c=' + encodeURIComponent(k.n) + '#materiales' });
     });
@@ -199,8 +200,10 @@
       m.materiales = cuantos(mats, 'material', 'materiales');
     });
 
+    var numero = function (m, id) { return (m.clases.filter(function (x) { return PYPAcceso.idClase(x.n) === id; })[0] || { n: id }).n; };
+    todas.forEach(function (c) { if (c.bloqueada) c.requiere = numero(c.materia, c.requiere); });
     h.Evaluaciones.forEach(function (e) {
-      var m = porCodigo[simple(e.codigo)], c = m && m.clases.filter(function (x) { return x.n === e.clase; })[0];
+      var m = porCodigo[simple(e.codigo)], c = m && m.clases.filter(function (x) { return PYPAcceso.idClase(x.n) === e.clase; })[0];
       if (!c) return;
       var o = c.evaluacion = {
         clase: c.n, nombre: e.nombre, abre: e.abre, cierra: e.cierra, enviada: e.enviada, preguntas: e.preguntas, materia: m,
@@ -216,16 +219,16 @@
       }[o.estado] + '.';
       m.evaluaciones.push(o);
     });
-    // Qué le falta al estudiante para abrir cada clase bloqueada
+    // Lo primero que el estudiante puede hacer para avanzar hacia cada clase bloqueada
     todas.forEach(function (c) {
       if (!c.bloqueada) return;
-      c.falta = c.materia.evaluaciones.filter(function (e) { return e.clase === c.requiere; })[0] || null;
+      c.falta = c.materia.evaluaciones.filter(function (e) { return e.disponible; })[0] || null;
       c.motivo = 'Se abre cuando envíes la evaluación de la clase ' + c.requiere + '.';
     });
 
     var entregas = h.Entregas.map(function (e) {
       var m = porCodigo[simple(e.codigo)], d = fecha(e['fecha limite']);
-      if (m) m.entregas.push({ id: (e.clase || '') + ' | ' + (e.entrega || 'Entrega'), nombre: e.entrega || 'Entrega', clase: e.clase, cuando: d });
+      if (m) m.entregas.push({ id: (e.clase || '') + ' | ' + (e.entrega || 'Entrega'), nombre: e.entrega || 'Entrega', clase: e.clase, cuando: d, propio: e.propio || null });
       if (!m || !d || dia(d) < dia(ahora)) return null;
       var url = link(e.link);
       return { cuando: d, nombre: e.entrega || 'Entrega', materia: m.nombre + (e.clase ? ' · Clase ' + e.clase : ''), clase: e.clase, corto: m.nombre, fecha: conDia(d), url: url, conLink: !!url };
@@ -309,7 +312,7 @@
   var P = window.PYP = {
     hoja: 'https://docs.google.com/spreadsheets/d/' + HOJA + '/edit',
     MESES: MESES, corta: corta, conDia: conDia, mismoDia: mismoDia, cuantos: cuantos,
-    momento: momento, progreso: progreso, armar: armar, cadena: cadena, corregir: corregir,
+    momento: momento, progreso: progreso, armar: armar, cadena: cadena, corregir: corregir, link: link, fecha: fecha, TIPOS: Object.keys(COLOR),
     ahora: function () { return new Date(); },
     hoyLargo: function () { var d = P.ahora(); return DIAS_LARGOS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; },
     // "Hoy · 18:00", "Mañana · 18:00" o "Mar 22 dic · 18:00"

@@ -7,7 +7,8 @@
    - docentes/{correo}   cursos que da cada docente; solo los cambia un administrador
    - cursos/{codigo}     programa del curso, sin links; solo lo lee quien tiene ese curso o lo da
      - clases/{n}        link en vivo, contenidos y materiales de cada clase; se abre con la evaluación anterior
-     - indice/programa   evaluaciones del curso y cuál exige cada clase
+     - aportes/{n}       clases, materiales y entregas que carga el docente; se abren igual que clases/{n}
+     - indice/programa   lista de clases sin links, evaluaciones del curso y cuál exige cada clase
      - evaluaciones/{n}  preguntas de la evaluación de la clase n
        - envios/{uid}    respuestas de cada estudiante; se envían una sola vez
      - claves/{n}        respuestas correctas; el estudiante las ve después de enviar
@@ -37,7 +38,30 @@
     return function (e) { if (e.code === 'permission-denied') return valor; throw e; };
   }
   function porId(q) { var o = {}; q.forEach(function (d) { o[d.id] = d.data(); }); return o; }
+  // Único lugar donde se escriben los aportes del docente. datos null borra la clase.
+  function escribirAporte(codigo, n, datos) {
+    var ref = db.doc('cursos/' + codigo + '/aportes/' + idClase(n));
+    return (datos ? ref.set(Object.assign({ actualizado: ahora() }, datos), { merge: true }) : ref.delete())
+      .then(function () { return A.actualizarIndice(codigo); });
+  }
   function ahora() { return firebase.firestore.FieldValue.serverTimestamp(); }
+
+  /* Suma a un curso publicado desde la hoja lo que cargó su docente. En una misma clase vale lo que
+     escribió el docente; lo que dejó vacío sale de la hoja. */
+  function unir(curso, aportes) {
+    var clave = function (x) { return String(x || '').trim().toLowerCase(); }, codigo = curso.materia.codigo;
+    var r = { orden: curso.orden, materia: curso.materia, clases: curso.clases.map(function (c) { return Object.assign({}, c, { hoja: c }); }), materiales: curso.materiales.slice(), entregas: curso.entregas.slice() };
+    Object.keys(aportes).forEach(function (id) {
+      var a = aportes[id], n = a.clase.clase;
+      var fila = r.clases.filter(function (c) { return clave(c.clase) === clave(n); })[0];
+      if (!fila) r.clases.push(fila = { codigo: codigo, clase: n });
+      Object.keys(a.clase).forEach(function (k) { if (a.clase[k] && k !== 'clase') fila[k] = a.clase[k]; });
+      ['materiales', 'entregas'].forEach(function (l) {
+        (a[l] || []).forEach(function (x) { r[l].push(Object.assign({}, x, { codigo: codigo, clase: n, propio: x })); });
+      });
+    });
+    return r;
+  }
 
   // Quién entró y qué tiene habilitado. Sin sesión devuelve null.
   function sesion() {
@@ -59,38 +83,44 @@
   // Sin bloqueos: los administradores en todos los cursos y el docente en los suyos
   function sinBloqueo(s, codigo) { return s.admin || s.clases.indexOf(codigo) >= 0; }
 
-  /* Suma a un curso lo que esta persona puede ver de cada clase. En las clases bloqueadas la fila lleva
-     "requiere": la clase cuya evaluación falta enviar. */
+  // Número de clase como id de documento
+  function idClase(n) { return String(n).trim().toLowerCase().replace(/[^\w\-]/g, '-'); }
+
+  /* Suma a un curso lo que esta persona puede ver de cada clase: lo de la hoja y lo que cargó el docente.
+     En las clases bloqueadas la fila no lleva links ni contenidos y sí "requiere": la clase cuya evaluación falta enviar. */
   function conClases(s, c) {
-    var codigo = c.materia.codigo, ruta = 'cursos/' + codigo, libre = sinBloqueo(s, codigo);
+    var ruta = 'cursos/' + c.materia.codigo, libre = sinBloqueo(s, c.materia.codigo), todo = function (x) { return db.collection(ruta + '/' + x).get().then(porId).catch(sinPermiso({})); };
     return datos(ruta + '/indice/programa').catch(sinPermiso(null)).then(function (indice) {
       var evals = (indice && indice.evaluaciones) || [], requiere = (indice && indice.requiere) || {}, enviadas = {};
+      var falta = function (n) { var r = requiere[idClase(n)]; return !libre && r && !enviadas[r] ? r : ''; };
+      var visible = function (f) { return !falta(f.clase); };
       return Promise.all(libre ? [] : evals.map(function (e) {
         return datos(ruta + '/evaluaciones/' + e.clase + '/envios/' + s.uid).then(function (x) { if (x) enviadas[e.clase] = x.enviado.toDate(); });
       })).then(function () {
-        var falta = function (n) { return !libre && requiere[n] && !enviadas[requiere[n]] ? requiere[n] : ''; };
-        // Los cursos publicados antes de las evaluaciones traen todo en un solo documento
-        var detalle = !c.porClase ? Promise.resolve({})
-          : libre ? db.collection(ruta + '/clases').get().then(porId)
-          : Promise.all(c.clases.map(function (f) {
-              return falta(f.clase) ? null : datos(ruta + '/clases/' + f.clase).catch(sinPermiso(null));
-            })).then(function (l) { var o = {}; l.forEach(function (d, i) { if (d) o[c.clases[i].clase] = d; }); return o; });
-        return detalle.then(function (d) {
-          var visible = function (f) { return !falta(f.clase); }, r = Object.assign({}, c);
-          r.clases = c.clases.map(function (f) {
-            return visible(f) ? (d[f.clase] || {}).clase || f : Object.assign({}, f, { contenidos: '', 'link en vivo': '', requiere: falta(f.clase) });
-          });
-          r.materiales = c.materiales.filter(visible);
-          r.entregas = c.entregas.map(function (f) { return visible(f) ? f : Object.assign({}, f, { link: '' }); });
-          Object.keys(d).forEach(function (n) {
-            r.materiales = r.materiales.concat(d[n].materiales);
-            r.entregas = r.entregas.concat(d[n].entregas);
-          });
-          r.evaluaciones = evals.map(function (e) {
-            return Object.assign({}, e, { codigo: codigo, abre: e.abre ? e.abre.toDate() : null, cierra: e.cierra ? e.cierra.toDate() : null, enviada: enviadas[e.clase] || null });
-          });
-          return r;
+        if (libre) return Promise.all([todo('clases'), todo('aportes')]);
+        if (!indice) return [{}, {}]; // curso publicado antes de las evaluaciones: viene todo en un solo documento
+        return Promise.all(['clases', 'aportes'].map(function (x) {
+          var o = {};
+          return Promise.all(indice.clases.filter(visible).map(function (f) {
+            var id = idClase(f.clase);
+            return datos(ruta + '/' + x + '/' + id).catch(sinPermiso(null)).then(function (d) { if (d) o[id] = d; });
+          })).then(function () { return o; });
+        }));
+      }).then(function (d) {
+        var hoja = d[0], base = Object.assign({}, c);
+        base.clases = c.clases.filter(visible).map(function (f) { return (hoja[idClase(f.clase)] || {}).clase || f; });
+        base.materiales = c.materiales.filter(visible);
+        base.entregas = c.entregas.map(function (f) { return visible(f) ? f : Object.assign({}, f, { link: '' }); });
+        Object.keys(hoja).forEach(function (n) {
+          base.materiales = base.materiales.concat(hoja[n].materiales);
+          base.entregas = base.entregas.concat(hoja[n].entregas);
         });
+        var r = unir(base, d[1]);
+        ((indice && indice.clases) || []).forEach(function (f) { if (!visible(f)) r.clases.push(Object.assign({}, f, { requiere: falta(f.clase) })); });
+        r.evaluaciones = evals.map(function (e) {
+          return Object.assign({}, e, { codigo: c.materia.codigo, abre: e.abre ? e.abre.toDate() : null, cierra: e.cierra ? e.cierra.toDate() : null, enviada: enviadas[e.clase] || null });
+        });
+        return r;
       });
     });
   }
@@ -189,17 +219,18 @@
 
     // ---------- Evaluaciones ----------
     sinBloqueo: sinBloqueo,
+    idClase: idClase,
     // Preguntas de una evaluación y, si ya se envió, las respuestas del estudiante y las correctas
     evaluacion: function (s, codigo, clase) {
       var ruta = 'cursos/' + codigo;
-      return Promise.all([datos(ruta + '/evaluaciones/' + clase), datos(ruta + '/evaluaciones/' + clase + '/envios/' + s.uid)]).then(function (r) {
+      return Promise.all([datos(ruta + '/evaluaciones/' + idClase(clase)), datos(ruta + '/evaluaciones/' + idClase(clase) + '/envios/' + s.uid)]).then(function (r) {
         var e = r[0] || {}, o = { preguntas: e.preguntas || [], indicaciones: e.indicaciones || '', envio: r[1], respuestas: [] };
         if (!r[1]) return o;
-        return datos(ruta + '/claves/' + clase).then(function (k) { o.respuestas = (k && k.respuestas) || []; return o; });
+        return datos(ruta + '/claves/' + idClase(clase)).then(function (k) { o.respuestas = (k && k.respuestas) || []; return o; });
       });
     },
     enviarEvaluacion: function (s, codigo, clase, respuestas) {
-      return db.doc('cursos/' + codigo + '/evaluaciones/' + clase + '/envios/' + s.uid).set({ respuestas: respuestas, enviado: ahora() });
+      return db.doc('cursos/' + codigo + '/evaluaciones/' + idClase(clase) + '/envios/' + s.uid).set({ respuestas: respuestas, enviado: ahora() });
     },
     // Para el docente: { '1': { nombre, preguntas, …, respuestas: [], envios: { uid: {…} } } }
     evaluaciones: function (codigo) {
@@ -215,30 +246,33 @@
     alumnos: function (codigo) { return db.collection('cursos/' + codigo + '/alumnos').get().then(porId); },
     guardarEvaluacion: function (codigo, clase, e, respuestas) {
       var lote = db.batch(), ruta = 'cursos/' + codigo;
-      lote.set(db.doc(ruta + '/evaluaciones/' + clase), Object.assign({ actualizado: ahora() }, e));
-      lote.set(db.doc(ruta + '/claves/' + clase), { respuestas: respuestas });
+      lote.set(db.doc(ruta + '/evaluaciones/' + idClase(clase)), Object.assign({ actualizado: ahora() }, e));
+      lote.set(db.doc(ruta + '/claves/' + idClase(clase)), { respuestas: respuestas });
       return lote.commit().then(function () { return A.actualizarIndice(codigo); });
     },
     // Borra también lo enviado: si no, una evaluación nueva en esa clase figuraría como hecha
     borrarEvaluacion: function (codigo, clase) {
-      var ruta = 'cursos/' + codigo, ev = db.doc(ruta + '/evaluaciones/' + clase);
+      var ruta = 'cursos/' + codigo, ev = db.doc(ruta + '/evaluaciones/' + idClase(clase));
       return ev.collection('envios').get().then(function (q) {
         var lote = db.batch();
         q.forEach(function (d) { lote.delete(d.ref); });
         lote.delete(ev);
-        lote.delete(db.doc(ruta + '/claves/' + clase));
+        lote.delete(db.doc(ruta + '/claves/' + idClase(clase)));
         return lote.commit();
       }).then(function () { return A.actualizarIndice(codigo); });
     },
-    // Rehace qué evaluación exige cada clase. Va después de cualquier cambio en las clases o en las evaluaciones.
+    // Rehace el programa del curso y qué evaluación exige cada clase. Va después de cualquier cambio en las clases o en las evaluaciones.
     actualizarIndice: function (codigo) {
       var ruta = 'cursos/' + codigo;
-      return Promise.all([datos(ruta), db.collection(ruta + '/evaluaciones').get().then(porId)]).then(function (r) {
-        var p = PYP.cadena(r[0].clases, Object.keys(r[1]));
+      return Promise.all([datos(ruta)].concat(['aportes', 'evaluaciones'].map(function (x) { return db.collection(ruta + '/' + x).get().then(porId); }))).then(function (r) {
+        var evals = r[2], clases = unir(r[0], r[1]).clases.filter(function (f) { return f.clase; }).map(function (f) {
+          return { codigo: codigo, clase: f.clase, fecha: f.fecha || '', hora: f.hora || '', tema: f.tema || '' };
+        });
+        var p = PYP.cadena(clases, Object.keys(evals));
         return db.doc(ruta + '/indice/programa').set({
-          requiere: p.requiere, actualizado: ahora(),
+          clases: clases, requiere: p.requiere, actualizado: ahora(),
           evaluaciones: p.evaluaciones.map(function (n) {
-            var e = r[1][n];
+            var e = evals[n];
             return { clase: n, nombre: e.nombre, abre: e.abre, cierra: e.cierra, preguntas: e.preguntas.length };
           })
         });
@@ -255,6 +289,17 @@
         }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
       });
     },
+    // clase: campos con los títulos de la hoja. El número de clase identifica el documento.
+    guardarClase: function (codigo, clase) {
+      return escribirAporte(codigo, clase.clase, { clase: clase });
+    },
+    // lista: 'materiales' o 'entregas'
+    cambiarAporte: function (codigo, n, lista, item, quitar) {
+      var F = firebase.firestore.FieldValue, d = { clase: { clase: n } };
+      d[lista] = quitar ? F.arrayRemove(item) : F.arrayUnion(item);
+      return escribirAporte(codigo, n, d);
+    },
+    quitarClase: function (codigo, n) { return escribirAporte(codigo, n, null); },
     // cambios: { asistencia: { '1': true } }, { entregas: { id: 'nota' } } o { comentario: '…' }. null borra el dato.
     anotarSeguimiento: function (codigo, uid, cambios) {
       var d = { actualizado: ahora() };
