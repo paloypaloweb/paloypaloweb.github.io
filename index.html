@@ -88,11 +88,11 @@ nav .est{border:1px solid var(--salvia);margin-left:8px}
 .nos img{width:auto;height:auto;max-height:600px;margin:0 auto}
 blockquote{margin:36px 0 0;font:700 clamp(24px,2.7vw,34px)/1.22 Montserrat,Arial,sans-serif;text-wrap:balance}
 .equipo{list-style:none;margin:0 calc(-1*max(5vw,20px));padding:22px max(5vw,20px,calc(50vw - 600px));background:var(--oscuro);display:flex;justify-content:space-between;gap:12px 24px;white-space:nowrap;font-size:clamp(16px,1.6vw,19px)}.equipo span{color:#C3D2B8;margin-left:10px}
-.perfiles{overflow:clip}
+/* Carrusel: --w es el ancho de cada tarjeta y --g el espacio, igual entre tarjetas y hasta los bordes. */
+.perfiles{overflow:clip;container-type:inline-size;padding-inline:0}.perfiles .in{--w:min(440px,28cqw);--g:calc((100cqw - 3*var(--w))/4);--c:0;max-width:none}.perfiles .cab{padding-inline:var(--g)}
 .flechas{display:flex;gap:10px}.flechas button{width:52px;height:52px;padding:14px;border:0;border-radius:10px;background:var(--oscuro);cursor:pointer}.flechas button:hover{background:var(--medio)}.flechas path{fill:none;stroke:var(--crema);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.carrusel{--w:min(400px,80vw);display:grid;justify-items:center;touch-action:pan-y}
-.ficha{grid-area:1/1;position:relative;width:var(--w);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--papel);transform:translateX(calc(var(--p)*(var(--w)*.94 + 20px))) scale(.88);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
-.ficha.centro{transform:none;z-index:1}
+.carrusel{display:grid;justify-items:center;touch-action:pan-y}
+.ficha{grid-area:1/1;position:relative;width:var(--w);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--papel);transform:translateX(calc((var(--p) - var(--c))*(var(--w) + var(--g))));transition:transform .45s cubic-bezier(.3,.7,.2,1)}
 .ficha .cara{position:relative;flex:none;background:var(--salvia);aspect-ratio:5/4}.ficha .cara img{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 22px);object-fit:cover;object-position:50% 100%}.ficha .cara.alta img{object-position:50% 0}
 .ficha .dato{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1;gap:4px}.ficha .rol,.perfil .rol{font-weight:600;color:var(--medio)}.ficha .desc{margin:8px 0 16px;font-size:16px;line-height:1.5;color:var(--suave)}
 .ficha button{all:unset;cursor:pointer;margin-top:auto;font-weight:600;color:var(--medio);text-decoration:underline;text-underline-offset:4px}.ficha button::after{content:"";position:absolute;inset:0;z-index:2}
@@ -150,6 +150,12 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .rep{grid-template-columns:repeat(2,minmax(0,1fr))}
 .perfiles .cab{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-bottom:28px}
 .nos .in>div{padding-bottom:0}.nos img{max-height:460px}.foto{max-width:460px}.perfil .doc,.perfil .cv{grid-template-columns:minmax(0,1fr)}.perfil .foto{max-width:340px}
+}
+@media(max-width:980px){
+.perfiles .in{--g:24px;--w:calc((100cqw - 3*var(--g))/2);--c:.5}
+}
+@media(max-width:600px){
+.perfiles .in{--g:20px;--w:calc(100cqw - 2*var(--g));--c:0}
 }
 @media(max-width:560px){
 .rep{grid-template-columns:minmax(0,1fr);gap:22px}.rep a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:start}
@@ -394,7 +400,14 @@ const fichas = [...document.querySelectorAll('.ficha')], N = fichas.length, perf
 let actual = 0, deslizo = false, x0 = null;
 const centrar = n => {
   actual = (n + N) % N;
-  fichas.forEach((f, i) => { let q = (i - actual + N) % N; if (q > N / 2) q -= N; f.style.setProperty('--p', q); f.classList.toggle('centro', !q); });
+  fichas.forEach((f, i) => {
+    let q = (i - actual + N) % N;
+    if (q > N / 2) q -= N;
+    // La tarjeta que da la vuelta de un extremo al otro se desvanece mientras cruza.
+    if (Math.abs(q - f.style.getPropertyValue('--p')) > 1) f.animate({ opacity: [0, 0, 1] }, 450);
+    f.style.setProperty('--p', q);
+    f.classList.toggle('centro', !q);
+  });
 };
 const abrir = i => {
   const e = EQUIPO[i], [exp, ...resto] = e.listas, bloque = ([t, k]) => `<h3>${t}</h3><ul>${lista(k)}</ul>`;
