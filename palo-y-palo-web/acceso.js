@@ -7,7 +7,8 @@
    - docentes/{correo}   cursos que da cada docente; solo los cambia un administrador
    - cursos/{codigo}     programa del curso, sin links; solo lo lee quien tiene ese curso o lo da
      - clases/{n}        link en vivo, contenidos y materiales de cada clase; se abre con la evaluación anterior
-     - aportes/{n}       clases, materiales y entregas que carga el docente; se abren igual que clases/{n}
+       clases/docente    carpeta de Drive de la materia; ningún estudiante la abre, porque no figura en indice/programa
+     - aportes/{n}       clases, materiales y entregas que un administrador carga desde la web; se abren igual que clases/{n}
      - indice/programa   lista de clases sin links, evaluaciones del curso y cuál exige cada clase
      - evaluaciones/{n}  preguntas de la evaluación de la clase n
        - envios/{uid}    respuestas de cada estudiante; se envían una sola vez
@@ -38,7 +39,7 @@
     return function (e) { if (e.code === 'permission-denied') return valor; throw e; };
   }
   function porId(q) { var o = {}; q.forEach(function (d) { o[d.id] = d.data(); }); return o; }
-  // Único lugar donde se escriben los aportes del docente. datos null borra la clase.
+  // Único lugar donde se escriben los aportes. datos null borra la clase.
   function escribirAporte(codigo, n, datos) {
     var ref = db.doc('cursos/' + codigo + '/aportes/' + idClase(n));
     return (datos ? ref.set(Object.assign({ actualizado: ahora() }, datos), { merge: true }) : ref.delete())
@@ -46,8 +47,8 @@
   }
   function ahora() { return firebase.firestore.FieldValue.serverTimestamp(); }
 
-  /* Suma a un curso publicado desde la hoja lo que cargó su docente. En una misma clase vale lo que
-     escribió el docente; lo que dejó vacío sale de la hoja. */
+  /* Suma a un curso publicado desde la hoja lo que se cargó desde la web. En una misma clase vale lo
+     cargado en la web; lo que dejó vacío sale de la hoja. */
   function unir(curso, aportes) {
     var clave = function (x) { return String(x || '').trim().toLowerCase(); }, codigo = curso.materia.codigo;
     var r = { orden: curso.orden, materia: curso.materia, clases: curso.clases.map(function (c) { return Object.assign({}, c, { hoja: c }); }), materiales: curso.materiales.slice(), entregas: curso.entregas.slice() };
@@ -107,7 +108,9 @@
           })).then(function () { return o; });
         }));
       }).then(function (d) {
-        var hoja = d[0], base = Object.assign({}, c);
+        var hoja = d[0], base = Object.assign({}, c), paraDocente = hoja.docente;
+        delete hoja.docente;
+        if (paraDocente) base.materia = Object.assign({}, c.materia, { 'carpeta de drive': paraDocente.carpeta });
         base.clases = c.clases.filter(visible).map(function (f) { return (hoja[idClase(f.clase)] || {}).clase || f; });
         base.materiales = c.materiales.filter(visible);
         base.entregas = c.entregas.map(function (f) { return visible(f) ? f : Object.assign({}, f, { link: '' }); });
@@ -266,7 +269,7 @@
       var ruta = 'cursos/' + codigo;
       return Promise.all([datos(ruta)].concat(['aportes', 'evaluaciones'].map(function (x) { return db.collection(ruta + '/' + x).get().then(porId); }))).then(function (r) {
         var evals = r[2], clases = unir(r[0], r[1]).clases.filter(function (f) { return f.clase; }).map(function (f) {
-          return { codigo: codigo, clase: f.clase, fecha: f.fecha || '', hora: f.hora || '', tema: f.tema || '' };
+          return { codigo: codigo, clase: f.clase, fecha: f.fecha || '', hora: f.hora || '', tema: f.tema || '', unidad: f.unidad || '', objetivo: f.objetivo || '' };
         });
         var p = PYP.cadena(clases, Object.keys(evals));
         return db.doc(ruta + '/indice/programa').set({
@@ -375,6 +378,7 @@
         r[1].forEach(function (d) { lote.delete(d.ref); });
         codigos.forEach(function (c) {
           lote.set(db.doc('cursos/' + c), porCurso[c].curso);
+          lote.set(db.doc('cursos/' + c + '/clases/docente'), porCurso[c].docente);
           Object.keys(porCurso[c].clases).forEach(function (n) { lote.set(db.doc('cursos/' + c + '/clases/' + n), porCurso[c].clases[n]); });
         });
         lote.set(db.doc('general/catalogo'), { cursos: catalogo, actualizado: ahora });

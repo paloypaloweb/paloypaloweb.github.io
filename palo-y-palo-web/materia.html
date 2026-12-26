@@ -71,6 +71,32 @@ a{color:#1D3623}a:hover{color:#444}
       </a>
     </section>
 
+    <sc-if value="{{ conSilabo }}" hint-placeholder-val="{{ true }}">
+    <section id="silabo" class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+        <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">Sílabo</h2>
+        <button type="button" id="ver-silabo" class="btn" onClick="{{ alternarSilabo }}" aria-expanded="{{ silaboAbierto }}" style="background: #F2E9D8; color: #111; border: 1px solid #DDD3BF; cursor: pointer; font-family: inherit">{{ textoSilabo }}</button>
+      </div>
+      <sc-if value="{{ verSilabo }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ silabo }}" as="s" hint-placeholder-count="2">
+        <div style="max-width: 760px"><h3 style="margin: 0 0 4px; font-size: 16px">{{ s.titulo }}</h3><p style="margin: 0; font-size: 16px; line-height: 1.6; color: #444; white-space: pre-line; overflow-wrap: anywhere">{{ s.texto }}</p></div>
+      </sc-for>
+      <sc-for list="{{ unidades }}" as="u" hint-placeholder-count="1">
+        <div>
+          <h3 style="margin: 0 0 4px; font-size: 16px">{{ u.nombre }}</h3>
+          <sc-for list="{{ u.clases }}" as="k" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #E8DFCC; font-size: 15px; line-height: 1.5">
+              <span style="width: 72px; font-weight: 700">Clase {{ k.n }}</span>
+              <span style="flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere"><strong>{{ k.tema }}</strong><br><span style="color: #444; white-space: pre-line">{{ k.objetivo }}</span></span>
+              <span style="color: #555">{{ k.fecha }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+      </sc-if>
+    </section>
+    </sc-if>
+
     <section id="calendario" class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px">
         <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">Calendario · {{ mes }}</h2>
@@ -140,6 +166,9 @@ a{color:#1D3623}a:hover{color:#444}
               <sc-if value="{{ k.conContenidos }}" hint-placeholder-val="{{ false }}">
                 <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #444; white-space: pre-line">{{ k.contenidos }}</p>
               </sc-if>
+              <sc-if value="{{ k.conActividades }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #444; white-space: pre-line"><strong>Actividades</strong><br>{{ k.actividades }}</p>
+              </sc-if>
               <sc-if value="{{ k.puedeMarcar }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center">
                   <button type="button" id="vista-{{ k.n }}" class="btn" onClick="{{ k.marcar }}" aria-pressed="{{ k.vista }}" style="background: {{ k.vistaBg }}; color: {{ k.vistaFg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ k.vistaTexto }}</button>
@@ -191,7 +220,7 @@ class Component extends DCLogic {
     super(props);
     const q = new URLSearchParams(location.search);
     this.codigo = q.get('m') || '';
-    this.state = { sel: q.get('c'), mes: 0, aviso: '' };
+    this.state = { sel: q.get('c'), mes: 0, aviso: '', silabo: location.hash === '#silabo' };
     PYP.conectar(this);
   }
   renderVals() {
@@ -208,6 +237,10 @@ class Component extends DCLogic {
     v.variasMaterias = d.materias.length > 1;
     v.totalClases = PYP.cuantos(m.total, 'clase', 'clases');
     v.dadas = PYP.cuantos(m.dadas, 'clase dada', 'clases dadas') + ' de ' + m.total;
+
+    Object.assign(v, PYP.silabo(m));
+    v.verSilabo = this.state.silabo; v.silaboAbierto = String(v.verSilabo); v.textoSilabo = v.verSilabo ? 'Ocultar el sílabo' : 'Ver el sílabo';
+    v.alternarSilabo = () => this.setState({ silabo: !this.state.silabo });
 
     const mes = new Date(ahora.getFullYear(), ahora.getMonth() + this.state.mes, 1);
     const nombreMes = PYP.MESES[mes.getMonth()];
@@ -273,7 +306,7 @@ class Component extends DCLogic {
       conEvaluacion: !!c.evaluacion && !c.bloqueada, e: c.evaluacion ? evaluacion(c.evaluacion) : null,
       cuenta: c.bloqueada ? '' : c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
       abierta: c.n === sel, enVivo: !!c.proxima && !c.bloqueada, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',
-      contenidos: c.contenidos, conContenidos: !!c.contenidos,
+      contenidos: c.contenidos, conContenidos: !!c.contenidos, actividades: c.actividades, conActividades: !!c.actividades,
       puedeMarcar: cursa && !c.bloqueada && (c.pasada || c.listos > 0), vista: String(p.vista), marcar: () => marcar(c.n, p.vista),
       vistaTexto: p.vista ? '✓ Clase vista' : 'Marcar como vista', vistaBg: p.vista ? '#1D3623' : 'transparent', vistaFg: p.vista ? '#F2E9D8' : '#1D3623',
       asistencia: p.presente ? 'Tu docente registró tu asistencia.' : p.ausente ? 'Tu docente registró que no asististe en vivo.' : '',

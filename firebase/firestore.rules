@@ -136,12 +136,13 @@ service cloud.firestore {
         allow read: if esAdmin() || daElCurso(codigo);
         allow write: if esAdmin();
       }
-      // Clases, materiales y entregas que carga el docente, un documento por clase. Se abren igual que clases/{clase}
+      // Clases, materiales y entregas que un administrador carga desde la web, un documento por clase. Se abren igual que clases/{clase}.
+      // El docente trabaja en su carpeta de Drive: nada llega al estudiante sin la revisión de un administrador.
       match /aportes/{clase} {
         allow get: if esAdmin() || daElCurso(codigo) || (cursa(codigo) && claseAbierta(codigo, clase));
         allow list: if esAdmin() || daElCurso(codigo);
-        allow delete: if esAdmin() || daElCurso(codigo);
-        allow create, update: if (esAdmin() || daElCurso(codigo)) && clase.matches('^[A-Za-z0-9_-]{1,20}$')
+        allow delete: if esAdmin();
+        allow create, update: if esAdmin() && clase.matches('^[A-Za-z0-9_-]{1,20}$')
           && request.resource.data.keys().hasOnly(['clase', 'materiales', 'entregas', 'actualizado'])
           && request.resource.data.clase is map && request.resource.data.clase.size() <= 10
           && request.resource.data.get('materiales', []) is list && request.resource.data.get('materiales', []).size() <= 100
