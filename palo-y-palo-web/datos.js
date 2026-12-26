@@ -1,6 +1,7 @@
 /* Palo & Palo: prepara el contenido para cada página.
-   Los docentes editan la hoja de Google; un administrador la publica desde panel.html y queda en Firestore.
-   La hoja es privada: solo hace falta compartirla con quienes la editan. */
+   La hoja de Google se completa sola desde la carpeta de Drive de cada materia (hoja/Codigo.gs), con la revisión de un
+   administrador, que después la publica desde panel.html y queda en Firestore.
+   La hoja es privada: solo hace falta compartirla con los administradores. */
 (function () {
   var HOJA = '1bGS-s9d_1gOa6Hy2lIRQ29eG_VitSp2Oay_TeBcx93w';
   var DURACION_MIN = 60; // si la materia no indica cuánto dura la clase
@@ -10,8 +11,9 @@
   var COLOR = { VIDEO: ['#1D3623', '#F2E9D8'], PDF: ['#EAD5BE', '#111'], PPT: ['#D9E2C8', '#111'], DOC: ['#D9E2C8', '#111'], LINK: ['#E3D6B8', '#111'] };
 
   // Columnas que la web necesita en cada pestaña (sin tildes ni mayúsculas).
-  // Son opcionales: "duracion (min)" en Materias, "contenidos" en Clases,
-  // "formacion" y "experiencia" en Docentes.
+  // Son opcionales: "duracion (min)", "carpeta de drive" y las del sílabo ("objetivo general", "metodologia",
+  // "forma de evaluacion", "bibliografia") en Materias; "contenidos", "unidad", "objetivo", "actividades" y
+  // "materiales previstos" en Clases; "formacion" y "experiencia" en Docentes.
   var PESTANAS = {
     Materias: ['codigo', 'materia', 'descripcion', 'docente', 'dias y hora', 'total de clases', 'link en vivo'],
     Clases: ['codigo', 'clase', 'fecha', 'hora', 'tema', 'link en vivo'],
@@ -81,8 +83,9 @@
       if (claves[simple(m.codigo)]) throw new Error('El código "' + m.codigo + '" está repetido en la pestaña Materias.');
       claves[simple(m.codigo)] = m.codigo;
       porCurso[m.codigo] = {
-        curso: { orden: catalogo.length, porClase: true, materia: Object.assign({}, m, { 'link en vivo': '' }), clases: [], materiales: [], entregas: [] },
-        clases: {}, vivo: m['link en vivo']
+        curso: { orden: catalogo.length, porClase: true, materia: Object.assign({}, m, { 'link en vivo': '', 'carpeta de drive': '' }), clases: [], materiales: [], entregas: [] },
+        clases: {}, vivo: m['link en vivo'],
+        docente: { carpeta: m['carpeta de drive'] || '' } // la carpeta tiene los materiales de todas las clases: el estudiante no recibe el link
       };
       catalogo.push({ codigo: m.codigo, nombre: m.materia || m.codigo });
     });
@@ -92,7 +95,7 @@
       if (!p || !f.clase) return;
       var id = PYPAcceso.idClase(f.clase);
       if (p.clases[id]) throw new Error('La clase ' + f.clase + ' del curso ' + f.codigo + ' está repetida en la pestaña Clases.');
-      p.curso.clases.push(Object.assign({}, f, { contenidos: '', 'link en vivo': '' }));
+      p.curso.clases.push(Object.assign({}, f, { contenidos: '', actividades: '', 'materiales previstos': '', 'link en vivo': '' }));
       p.clases[id] = { clase: Object.assign({}, f, { 'link en vivo': f['link en vivo'] || p.vivo }), materiales: [], entregas: [] };
     });
     [['Materiales', 'materiales'], ['Entregas', 'entregas']].forEach(function (t) {
@@ -148,6 +151,7 @@
       var o = {
         codigo: m.codigo, sigla: m.codigo, nombre: m.materia || m.codigo, descripcion: m.descripcion, docente: m.docente,
         dias: m['dias y hora'] || 'Horario por confirmar', duracion: parseInt(m['duracion (min)'], 10) || DURACION_MIN, total: parseInt(m['total de clases'], 10) || 0, vivo: link(m['link en vivo']),
+        objetivo: m['objetivo general'] || '', metodologia: m.metodologia || '', evaluacion: m['forma de evaluacion'] || '', bibliografia: m.bibliografia || '', carpeta: link(m['carpeta de drive']),
         href: 'materia.html?m=' + encodeURIComponent(m.codigo), clases: [], entregas: [], evaluaciones: []
       };
       porCodigo[simple(m.codigo)] = o;
@@ -159,7 +163,8 @@
       if (!m || !c.clase) return;
       var d = fecha(c.fecha, c.hora), conHora = /^\d{1,2}[:.]\d{2}/.test(c.hora);
       m.clases.push({
-        n: c.clase, tema: c.tema || 'Tema por confirmar', contenidos: c.contenidos || '', cuando: d, hora: d && conHora ? hhmm(d) : '',
+        n: c.clase, tema: c.tema || 'Tema por confirmar', contenidos: c.contenidos || '', cuando: d,
+        unidad: c.unidad || '', objetivo: c.objetivo || '', actividades: c.actividades || '', previstos: c['materiales previstos'] || '', hora: d && conHora ? hhmm(d) : '',
         fin: d ? (conHora ? new Date(+d + m.duracion * 60000) : new Date(+dia(d) + 864e5)) : null,
         vivo: c.requiere ? '' : link(c['link en vivo']) || m.vivo, vivoPropio: link(c['link en vivo']), hoja: c.hoja || null, materia: m, materiales: [],
         bloqueada: !!c.requiere, requiere: c.requiere || ''
@@ -293,6 +298,19 @@
     return r;
   }
 
+  // El sílabo de una materia: los textos generales y las clases agrupadas por unidad, en el orden del programa
+  function silabo(m) {
+    var textos = [['Objetivo general', m.objetivo], ['Metodología', m.metodologia], ['Forma de evaluación', m.evaluacion], ['Bibliografía', m.bibliografia]]
+      .filter(function (t) { return t[1]; }).map(function (t) { return { titulo: t[0], texto: t[1] }; });
+    var unidades = [];
+    m.clases.forEach(function (c) {
+      var u = unidades[unidades.length - 1], nombre = c.unidad || 'Clases';
+      if (!u || u.nombre !== nombre) unidades.push(u = { nombre: nombre, clases: [] });
+      u.clases.push({ n: c.n, tema: c.tema, objetivo: c.objetivo, fecha: c.cuando ? corta(c.cuando) : 'Fecha por confirmar' });
+    });
+    return { silabo: textos, unidades: unidades, conSilabo: !!textos.length || m.clases.some(function (c) { return c.unidad || c.objetivo; }) };
+  }
+
   /* Compara lo enviado con las respuestas correctas. En las preguntas de opciones, tanto la respuesta como la
      correcta son la posición de la opción ('0', '1'…); en las escritas la correcta es ''. */
   function corregir(preguntas, correctas, respuestas) {
@@ -312,7 +330,7 @@
   var P = window.PYP = {
     hoja: 'https://docs.google.com/spreadsheets/d/' + HOJA + '/edit',
     MESES: MESES, corta: corta, conDia: conDia, mismoDia: mismoDia, cuantos: cuantos,
-    momento: momento, progreso: progreso, armar: armar, cadena: cadena, corregir: corregir, link: link, fecha: fecha, TIPOS: Object.keys(COLOR),
+    momento: momento, progreso: progreso, silabo: silabo, armar: armar, cadena: cadena, corregir: corregir, link: link, fecha: fecha, TIPOS: Object.keys(COLOR),
     ahora: function () { return new Date(); },
     hoyLargo: function () { var d = P.ahora(); return DIAS_LARGOS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; },
     // "Hoy · 18:00", "Mañana · 18:00" o "Mar 22 dic · 18:00"
