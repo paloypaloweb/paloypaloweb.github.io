@@ -75,6 +75,17 @@ service cloud.firestore {
         allow read: if esAdmin() || daElCurso(codigo);
         allow write: if esAdmin();
       }
+      // Clases, materiales y entregas que carga el docente, un documento por clase
+      match /aportes/{clase} {
+        allow read: if esAdmin() || daElCurso(codigo) || (conGoogle() && codigo in misCursos());
+        allow delete: if esAdmin() || daElCurso(codigo);
+        allow create, update: if (esAdmin() || daElCurso(codigo)) && clase.matches('^[A-Za-z0-9_-]{1,20}$')
+          && request.resource.data.keys().hasOnly(['clase', 'materiales', 'entregas', 'actualizado'])
+          && request.resource.data.clase is map && request.resource.data.clase.size() <= 10
+          && request.resource.data.get('materiales', []) is list && request.resource.data.get('materiales', []).size() <= 100
+          && request.resource.data.get('entregas', []) is list && request.resource.data.get('entregas', []).size() <= 50
+          && request.resource.data.actualizado == request.time;
+      }
       // Lo que registra la web cuando el estudiante usa el curso
       match /avance/{uid} {
         allow get: if esSuyo(uid) || esAdmin() || daElCurso(codigo);
