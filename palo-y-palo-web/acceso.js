@@ -6,6 +6,7 @@
    - admins/{correo}     administradores; se crean a mano en la consola de Firebase
    - docentes/{correo}   cursos que da cada docente; solo los cambia un administrador
    - cursos/{codigo}     clases, links y materiales; solo los lee quien tiene ese curso o lo da
+     - aportes/{clase}   clases, materiales y entregas que carga el docente desde docente.html
      - alumnos/{uid}     nombre de cada estudiante habilitado, para el docente
      - avance/{uid}      lo que registra la web: clases vistas, materiales abiertos, ingreso al vivo
      - seguimiento/{uid} lo que anota el docente: asistencia, entregas, notas y comentario
@@ -32,7 +33,29 @@
     return function (e) { if (e.code === 'permission-denied') return valor; throw e; };
   }
   function porId(q) { var o = {}; q.forEach(function (d) { o[d.id] = d.data(); }); return o; }
+  // Único lugar donde se escriben los aportes del docente. datos null borra la clase.
+  function escribirAporte(codigo, n, datos) {
+    var ref = db.doc('cursos/' + codigo + '/aportes/' + String(n).trim().toLowerCase().replace(/[^\w\-]/g, '-'));
+    return datos ? ref.set(Object.assign({ actualizado: ahora() }, datos), { merge: true }) : ref.delete();
+  }
   function ahora() { return firebase.firestore.FieldValue.serverTimestamp(); }
+
+  /* Suma a un curso publicado desde la hoja lo que cargó su docente. En una misma clase vale lo que
+     escribió el docente; lo que dejó vacío sale de la hoja. */
+  function unir(curso, aportes) {
+    var clave = function (x) { return String(x || '').trim().toLowerCase(); }, codigo = curso.materia.codigo;
+    var r = { orden: curso.orden, materia: curso.materia, clases: curso.clases.map(function (c) { return Object.assign({}, c, { hoja: c }); }), materiales: curso.materiales.slice(), entregas: curso.entregas.slice() };
+    Object.keys(aportes).forEach(function (id) {
+      var a = aportes[id], n = a.clase.clase;
+      var fila = r.clases.filter(function (c) { return clave(c.clase) === clave(n); })[0];
+      if (!fila) r.clases.push(fila = { codigo: codigo, clase: n });
+      Object.keys(a.clase).forEach(function (k) { if (a.clase[k] && k !== 'clase') fila[k] = a.clase[k]; });
+      ['materiales', 'entregas'].forEach(function (l) {
+        (a[l] || []).forEach(function (x) { r[l].push(Object.assign({}, x, { codigo: codigo, clase: n, propio: x })); });
+      });
+    });
+    return r;
+  }
 
   // Quién entró y qué tiene habilitado. Sin sesión devuelve null.
   function sesion() {
@@ -104,8 +127,12 @@
         ? db.collection('cursos').get().then(function (q) { return q.docs.map(function (d) { return d.data(); }); })
         : Promise.all(s.cursos.concat(s.clases.filter(function (c) { return s.cursos.indexOf(c) < 0; })).map(function (c) { return datos('cursos/' + c); }));
       return Promise.all([cursos, datos('general/docentes'), datos('general/feriados')]).then(function (r) {
+        return Promise.all(r[0].filter(Boolean).map(function (c) {
+          return db.collection('cursos/' + c.materia.codigo + '/aportes').get().then(porId).catch(sinPermiso({})).then(function (a) { return unir(c, a); });
+        })).then(function (cursos) { return [cursos, r[1], r[2]]; });
+      }).then(function (r) {
         var h = { Materias: [], Clases: [], Materiales: [], Entregas: [], Docentes: (r[1] && r[1].filas) || [], Feriados: (r[2] && r[2].filas) || [] };
-        r[0].filter(Boolean).sort(function (a, b) { return a.orden - b.orden; }).forEach(function (c) {
+        r[0].sort(function (a, b) { return a.orden - b.orden; }).forEach(function (c) {
           h.Materias.push(c.materia);
           h.Clases = h.Clases.concat(c.clases);
           h.Materiales = h.Materiales.concat(c.materiales);
@@ -150,6 +177,17 @@
         }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
       });
     },
+    // clase: campos con los títulos de la hoja. El número de clase identifica el documento.
+    guardarClase: function (codigo, clase) {
+      return escribirAporte(codigo, clase.clase, { clase: clase });
+    },
+    // lista: 'materiales' o 'entregas'
+    cambiarAporte: function (codigo, n, lista, item, quitar) {
+      var F = firebase.firestore.FieldValue, d = { clase: { clase: n } };
+      d[lista] = quitar ? F.arrayRemove(item) : F.arrayUnion(item);
+      return escribirAporte(codigo, n, d);
+    },
+    quitarClase: function (codigo, n) { return escribirAporte(codigo, n, null); },
     // cambios: { asistencia: { '1': true } }, { entregas: { id: 'nota' } } o { comentario: '…' }. null borra el dato.
     anotarSeguimiento: function (codigo, uid, cambios) {
       var d = { actualizado: ahora() };

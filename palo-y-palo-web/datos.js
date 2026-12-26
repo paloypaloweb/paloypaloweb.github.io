@@ -128,7 +128,7 @@
       m.clases.push({
         n: c.clase, tema: c.tema || 'Tema por confirmar', contenidos: c.contenidos || '', cuando: d, hora: d && conHora ? hhmm(d) : '',
         fin: d ? (conHora ? new Date(+d + m.duracion * 60000) : new Date(+dia(d) + 864e5)) : null,
-        vivo: link(c['link en vivo']) || m.vivo, materia: m, materiales: []
+        vivo: link(c['link en vivo']) || m.vivo, vivoPropio: link(c['link en vivo']), hoja: c.hoja || null, materia: m, materiales: []
       });
     });
 
@@ -139,7 +139,7 @@
       var k = m.clases.filter(function (c) { return simple(c.n) === simple(x.clase); })[0];
       if (!k) return;
       var tipo = x.tipo.toUpperCase() || 'LINK', col = COLOR[tipo] || COLOR.LINK, url = link(x.link);
-      var mat = { id: k.n + ' | ' + (x.nombre || url), tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, bg: col[0], fg: col[1] };
+      var mat = { id: k.n + ' | ' + (x.nombre || url), tipo: tipo, nombre: x.nombre || 'Material', donde: donde(url), url: url, conLink: !!url, sinLink: !url, propio: x.propio || null, bg: col[0], fg: col[1] };
       k.materiales.push(mat);
       if (url) nuevos.push({ tipo: tipo, nombre: mat.nombre, donde: m.nombre + ' · Clase ' + k.n, href: m.href + '&c=' + encodeURIComponent(k.n) + '#materiales' });
     });
@@ -168,7 +168,7 @@
 
     var entregas = h.Entregas.map(function (e) {
       var m = porCodigo[simple(e.codigo)], d = fecha(e['fecha limite']);
-      if (m) m.entregas.push({ id: (e.clase || '') + ' | ' + (e.entrega || 'Entrega'), nombre: e.entrega || 'Entrega', clase: e.clase, cuando: d });
+      if (m) m.entregas.push({ id: (e.clase || '') + ' | ' + (e.entrega || 'Entrega'), nombre: e.entrega || 'Entrega', clase: e.clase, cuando: d, propio: e.propio || null });
       if (!m || !d || dia(d) < dia(ahora)) return null;
       var url = link(e.link);
       return { cuando: d, nombre: e.entrega || 'Entrega', materia: m.nombre + (e.clase ? ' · Clase ' + e.clase : ''), clase: e.clase, corto: m.nombre, fecha: conDia(d), url: url, conLink: !!url };
@@ -232,7 +232,7 @@
   var P = window.PYP = {
     hoja: 'https://docs.google.com/spreadsheets/d/' + HOJA + '/edit',
     MESES: MESES, corta: corta, conDia: conDia, mismoDia: mismoDia, cuantos: cuantos,
-    progreso: progreso, armar: armar,
+    progreso: progreso, armar: armar, link: link, fecha: fecha, TIPOS: Object.keys(COLOR),
     ahora: function () { return new Date(); },
     hoyLargo: function () { var d = P.ahora(); return DIAS_LARGOS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; },
     // "Hoy · 18:00", "Mañana · 18:00" o "Mar 22 dic · 18:00"
