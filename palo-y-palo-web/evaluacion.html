@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluación</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="img/logo-oscuro.png">
+</head>
+<body>
+<template id="dc">
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F2E9D8}
+a{color:#1D3623}a:hover{color:#444}
+.nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.nav button{color:#fff;background:transparent;border:1px solid #809D71;padding:10px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:15px;min-height:44px;cursor:pointer}
+.nav a:hover,.nav button:hover{background:#375B2B;color:#fff}
+.card{background:#FBF7EF;border:1px solid #DDD3BF;border-radius:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;box-sizing:border-box}
+.btn:hover{filter:brightness(0.95)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.in{min-height:44px;padding:10px 12px;border:1px solid #C9BEA6;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:#111;box-sizing:border-box;width:100%}
+.in:focus{outline:3px solid #809D71;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111; min-height: 100vh">
+  <header style="background: #1D3623; padding: 12px 32px">
+    <div class="nav" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; justify-content: space-between">
+      <a href="index.html" aria-label="Palo &amp; Palo, inicio" style="padding: 0"><img src="img/logo-claro.png" alt="Palo &amp; Palo" style="height: 48px; width: auto; display: block"></a>
+      <nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 4px">
+        <a href="index.html">Inicio</a>
+        <a href="materia.html" style="background: #375B2B">Materias</a>
+        <a href="materia.html#calendario">Calendario</a>
+        <a href="docentes.html">Docentes</a>
+        <a href="perfil.html">Mi perfil</a>
+        <sc-if value="{{ docente }}" hint-placeholder-val="{{ false }}"><a href="docente.html">Mis estudiantes</a></sc-if>
+        <sc-if value="{{ admin }}" hint-placeholder-val="{{ false }}"><a href="panel.html">Administrar</a></sc-if>
+        <button type="button" onClick="{{ salir }}">Salir</button>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><p role="status" class="card" style="margin: 0; padding: 24px; font-size: 16px">Cargando la evaluación…</p></sc-if>
+    <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}"><p role="alert" class="card" style="margin: 0; padding: 24px; font-size: 16px">No pudimos cargar la evaluación. Revisa tu conexión y recarga la página.</p></sc-if>
+    <sc-if value="{{ listo }}" hint-placeholder-val="{{ true }}">
+    <a href="{{ volver }}" style="font-size: 15px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Volver a la clase</a>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; font-size: 15px; color: #555">{{ donde }}</p>
+      <h1 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere">{{ nombre }}</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; font-weight: 600">{{ estado }}</p>
+      <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #444; white-space: pre-line; overflow-wrap: anywhere">{{ indicaciones }}</p>
+    </section>
+
+    <sc-if value="{{ enviada }}" hint-placeholder-val="{{ false }}">
+    <section class="card" role="status" style="padding: 24px; display: flex; flex-direction: column; gap: 12px; background: #1D3623; color: #fff; border: 0">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 26px">{{ resultado }}</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5">{{ despues }}</p>
+      <sc-if value="{{ haySiguiente }}" hint-placeholder-val="{{ true }}"><div><a class="btn" href="{{ hrefSiguiente }}" style="background: #809D71; color: #111">Ir a la clase {{ siguiente }}</a></div></sc-if>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Montserrat, sans-serif; font-size: 24px">Tus respuestas</h2>
+      <sc-for list="{{ items }}" as="x" hint-placeholder-count="3">
+        <div class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere">
+          <strong style="white-space: pre-line">{{ x.num }}. {{ x.texto }}</strong>
+          <span style="white-space: pre-line">{{ x.respuesta }}</span>
+          <sc-if value="{{ x.bien }}" hint-placeholder-val="{{ true }}"><span style="font-size: 15px; font-weight: 600; color: #375B2B">✓ Correcta</span></sc-if>
+          <sc-if value="{{ x.mal }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 600; color: #8C2F1B">✗ La respuesta correcta es: {{ x.correcta }}</span></sc-if>
+          <sc-if value="{{ x.escrita }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #555">La lee tu docente.</span></sc-if>
+        </div>
+      </sc-for>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ responder }}" hint-placeholder-val="{{ true }}">
+    <form onSubmit="{{ enviar }}" style="display: flex; flex-direction: column; gap: 16px">
+      <sc-for list="{{ preguntas }}" as="p" hint-placeholder-count="3">
+        <fieldset class="card" style="padding: 20px; border: 1px solid #DDD3BF">
+          <legend style="float: left; width: 100%; padding: 0; margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere">{{ p.num }}. {{ p.texto }}</legend>
+          <div style="clear: both; display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{ p.opciones }}" as="o" hint-placeholder-count="4">
+              <label style="display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 16px; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere"><input type="radio" id="{{ o.id }}" name="{{ p.id }}" value="{{ o.valor }}" required style="width: 20px; height: 20px; flex-shrink: 0; accent-color: #375B2B">{{ o.texto }}</label>
+            </sc-for>
+            <sc-if value="{{ p.escrita }}" hint-placeholder-val="{{ false }}"><textarea id="{{ p.id }}" class="in" name="{{ p.id }}" rows="5" maxlength="1500" required aria-label="Respuesta a la pregunta {{ p.num }}" style="resize: vertical"></textarea></sc-if>
+          </div>
+        </fieldset>
+      </sc-for>
+      <p role="alert" style="margin: 0; font-size: 15px; font-weight: 600; color: #8C2F1B">{{ aviso }}</p>
+      <sc-if value="{{ puedeEnviar }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center">
+        <button type="submit" class="btn" disabled="{{ enviando }}" style="background: #1D3623; color: #F2E9D8; border: 0; cursor: pointer; font-family: inherit">{{ textoEnviar }}</button>
+        <span style="flex: 1 1 260px; font-size: 15px; line-height: 1.5; color: #555">Se envía una sola vez. Después no podrás cambiar tus respuestas.</span>
+      </div>
+      </sc-if>
+    </form>
+    </sc-if>
+    </sc-if>
+  </main>
+
+  <footer style="border-top: 1px solid #DDD3BF; padding: 24px 32px">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 14px; color: #555">
+      <img src="img/logo-oscuro.png" alt="Palo &amp; Palo" style="height: 36px; width: auto">
+      <span>Clases en vivo por Zoom · Materiales en Google Drive · Sin costos de dominio</span>
+    </div>
+  </footer>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const q = new URLSearchParams(location.search);
+    this.codigo = q.get('m') || ''; this.clase = q.get('c') || '';
+    this.state = { hoja: null, enviando: false, aviso: '' };
+    PYP.conectar(this);
+  }
+  // PYP.conectar carga el curso; con eso se sabe si ya se pueden pedir las preguntas
+  setState(cambios) {
+    super.setState(cambios);
+    if (cambios.datos) this.cargar();
+  }
+  actual() {
+    const m = this.state.datos && this.state.datos.materias.find(x => x.codigo === this.codigo);
+    return m ? m.evaluaciones.find(x => x.clase === this.clase) : null;
+  }
+  cargar() {
+    const e = this.actual(), s = this.state.sesion;
+    if (!e) return this.setState({ error: true });
+    this.libre = PYPAcceso.sinBloqueo(s, this.codigo);
+    if (!this.libre && !e.disponible && !e.enviada) return this.setState({ hoja: { preguntas: [], indicaciones: '', envio: null, respuestas: [] } });
+    return PYPAcceso.evaluacion(s, this.codigo, this.clase).then(hoja => this.setState({ hoja }))
+      .catch(err => { console.error('Palo & Palo:', err.code || err.message); this.setState({ error: true }); });
+  }
+  renderVals() {
+    const t = this.state, v = PYP.base(this), e = this.actual(), h = t.hoja;
+    v.listo = !!e && !!h && !t.error; v.cargando = !v.listo && !t.error; v.error = !!t.error;
+    if (!v.listo) return v;
+    const m = e.materia, enlace = c => m.href + '&c=' + encodeURIComponent(c) + '#materiales';
+    v.volver = enlace(e.clase); v.donde = m.nombre + ' · Clase ' + e.clase; v.nombre = e.nombre; v.indicaciones = h.indicaciones;
+    v.enviada = !!h.envio && !this.libre;
+    v.estado = this.libre ? 'Vista previa: así la ven los estudiantes.' : e.enviada ? 'Enviada el ' + PYP.momento(e.enviada) + (e.tarde ? ', fuera de plazo' : '') + '.' : e.texto;
+    if (v.enviada) {
+      const r = PYP.corregir(h.preguntas, h.respuestas, h.envio.respuestas), sig = m.clases[m.clases.findIndex(c => c.n === e.clase) + 1];
+      v.items = r.items; v.resultado = r.texto || 'Recibimos tu evaluación';
+      v.haySiguiente = !!sig; v.siguiente = sig ? sig.n : ''; v.hrefSiguiente = sig ? enlace(sig.n) : '';
+      v.despues = [r.escritas ? 'Tu docente lee las respuestas escritas.' : '', sig ? 'Ya tienes abierta la clase ' + sig.n + '.' : 'Era la evaluación de la última clase del curso.'].filter(Boolean).join(' ');
+      return v;
+    }
+    v.responder = h.preguntas.length > 0;
+    v.preguntas = h.preguntas.map((p, i) => ({ num: i + 1, id: 'p' + i, texto: p.texto, escrita: !p.opciones.length, opciones: p.opciones.map((o, j) => ({ id: 'p' + i + '-' + j, valor: j, texto: o })) }));
+    v.puedeEnviar = !this.libre; v.enviando = t.enviando; v.textoEnviar = t.enviando ? 'Enviando…' : 'Enviar la evaluación'; v.aviso = t.aviso;
+    v.enviar = ev => {
+      ev.preventDefault();
+      if (this.libre || t.enviando) return;
+      const campos = new FormData(ev.target), respuestas = h.preguntas.map((p, i) => String(campos.get('p' + i) || '').trim());
+      const vacia = respuestas.indexOf('');
+      if (vacia >= 0) return this.setState({ aviso: 'Falta responder la pregunta ' + (vacia + 1) + '.' });
+      this.setState({ enviando: true, aviso: '' });
+      PYPAcceso.enviarEvaluacion(t.sesion, this.codigo, this.clase, respuestas).then(() => { location.reload(); }).catch(err => {
+        console.error('Palo & Palo:', err.code || err.message);
+        this.setState({ enviando: false, aviso: err.code === 'permission-denied' ? 'No se pudo enviar: tu docente cambió la evaluación o tu acceso. Recarga la página.' : 'No se envió tu evaluación. Revisa tu conexión y vuelve a intentarlo: tus respuestas siguen aquí.' });
+      });
+    };
+    return v;
+  }
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="acceso.js"></script>
+<script src="datos.js"></script>
+<script src="dc.js"></script>
+</body>
+</html>

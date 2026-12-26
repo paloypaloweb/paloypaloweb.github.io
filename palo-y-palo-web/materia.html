@@ -78,6 +78,7 @@ a{color:#1D3623}a:hover{color:#444}
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D3623"></span>Clase dada</span>
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #809D71"></span>Próxima en vivo</span>
           <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px solid #375B2B; box-sizing: border-box"></span>Programada</span>
+          <sc-if value="{{ hayBloqueadas }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 2px dashed #8A7F68; box-sizing: border-box"></span>Bloqueada</span></sc-if>
         </div>
       </div>
       <div style="display: flex; gap: 8px">
@@ -124,6 +125,12 @@ a{color:#1D3623}a:hover{color:#444}
           </button>
           <sc-if value="{{ k.abierta }}" hint-placeholder-val="{{ false }}">
             <div style="border-top: 1px solid #E8DFCC; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+              <sc-if value="{{ k.bloqueada }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #E8DFCC; border-radius: 12px; padding: 14px 16px">
+                  <span style="flex: 1 1 240px; font-size: 15px; line-height: 1.5"><strong>Clase bloqueada.</strong> {{ k.motivo }}</span>
+                  <sc-if value="{{ k.conFalta }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.hrefFalta }}" style="background: #1D3623; color: #F2E9D8">Ir a esa evaluación</a></sc-if>
+                </div>
+              </sc-if>
               <sc-if value="{{ k.enVivo }}" hint-placeholder-val="{{ false }}">
                 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #1D3623; color: #fff; border-radius: 12px; padding: 14px 16px">
                   <span style="font-size: 15px">Clase en vivo: {{ k.cuando }}</span>
@@ -137,6 +144,12 @@ a{color:#1D3623}a:hover{color:#444}
                 <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center">
                   <button type="button" id="vista-{{ k.n }}" class="btn" onClick="{{ k.marcar }}" aria-pressed="{{ k.vista }}" style="background: {{ k.vistaBg }}; color: {{ k.vistaFg }}; border: 1px solid #375B2B; cursor: pointer; font-family: inherit">{{ k.vistaTexto }}</button>
                   <span style="font-size: 14px; color: #555">{{ k.asistencia }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ k.conEvaluacion }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border: 2px solid #375B2B; border-radius: 12px; padding: 14px 16px">
+                  <span style="flex: 1 1 240px; font-size: 15px; line-height: 1.5"><strong>{{ k.e.nombre }}</strong><br><span style="font-size: 14px; color: #555">{{ k.e.detalle }}</span></span>
+                  <sc-if value="{{ k.e.conBoton }}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{ k.e.href }}" style="background: {{ k.e.bg }}; color: {{ k.e.fg }}; border: 1px solid #375B2B">{{ k.e.boton }}</a></sc-if>
                 </div>
               </sc-if>
               <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px">
@@ -212,9 +225,9 @@ class Component extends DCLogic {
       if (delDia.length) {
         const c = delDia.find(x => !x.pasada) || delDia[0], elegida = delDia.some(x => x.n === sel);
         celdas.push({ clase: true, num: i, label: 'Clase ' + delDia.map(x => x.n).join(' y '),
-          sub: c.pasada ? (c.grabada ? 'Grabación' : 'Clase dada') : (c.hora ? c.hora + ' en vivo' : 'Hora por confirmar'),
-          bg: c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#FBF7EF', fg: c.pasada ? '#fff' : '#111',
-          border: c.pasada || c.proxima ? '0' : '2px solid #375B2B', ring: elegida ? '3px solid #375B2B' : 'none', sel: String(elegida),
+          sub: c.bloqueada ? 'Bloqueada' : c.pasada ? (c.grabada ? 'Grabación' : 'Clase dada') : (c.hora ? c.hora + ' en vivo' : 'Hora por confirmar'),
+          bg: c.bloqueada ? '#E8DFCC' : c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#FBF7EF', fg: c.pasada && !c.bloqueada ? '#fff' : '#111',
+          border: c.bloqueada ? '2px dashed #8A7F68' : c.pasada || c.proxima ? '0' : '2px solid #375B2B', ring: elegida ? '3px solid #375B2B' : 'none', sel: String(elegida),
           pick: () => this.setState({ sel: c.n }) });
       } else {
         const fer = d.feriados.find(x => PYP.mismoDia(x.cuando, f));
@@ -241,16 +254,27 @@ class Component extends DCLogic {
       });
     };
     v.aviso = this.state.aviso;
+    v.hayBloqueadas = m.clases.some(c => c.bloqueada);
+    const libre = PYPAcceso.sinBloqueo(ses, m.codigo); // docente y administración: ven la evaluación, no la envían
+    const evaluacion = e => {
+      const principal = !libre && e.disponible;
+      return { nombre: e.nombre, href: e.href, conBoton: libre || e.disponible || e.estado === 'enviada',
+        boton: libre ? 'Ver la evaluación' : principal ? 'Hacer la evaluación' : 'Ver mi resultado',
+        bg: principal ? '#1D3623' : 'transparent', fg: principal ? '#F2E9D8' : '#1D3623',
+        detalle: libre ? [e.abre && 'Se abre el ' + PYP.momento(e.abre), e.cierra && 'Plazo hasta el ' + PYP.momento(e.cierra)].filter(Boolean).join(' · ') || 'Abierta, sin fecha límite' : e.texto };
+    };
 
     // Lo más reciente arriba; si el curso no empezó, en el orden del programa
     v.clases = (m.dadas ? m.clases.slice().reverse() : m.clases).map(c => { const p = prog.clases.find(x => x.n === c.n); return {
       n: c.n, tema: c.tema, fecha: c.cuando ? PYP.corta(c.cuando) : 'Fecha por confirmar', cuando: c.cuando ? PYP.cuando(c) : '',
-      estado: c.pasada ? (c.grabada ? 'Grabada' : 'Clase dada') : c.proxima ? 'Próxima en vivo' : c.cuando ? 'Programada' : 'Por programar',
-      estadoBg: c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#E8DFCC', estadoFg: c.pasada ? '#fff' : '#111',
-      cuenta: c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
-      abierta: c.n === sel, enVivo: !!c.proxima, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',
+      estado: c.bloqueada ? 'Bloqueada' : c.pasada ? (c.grabada ? 'Grabada' : 'Clase dada') : c.proxima ? 'Próxima en vivo' : c.cuando ? 'Programada' : 'Por programar',
+      estadoBg: c.bloqueada ? '#E8DFCC' : c.pasada ? '#1D3623' : c.proxima ? '#809D71' : '#E8DFCC', estadoFg: c.pasada && !c.bloqueada ? '#fff' : '#111',
+      bloqueada: c.bloqueada, motivo: c.motivo, conFalta: !!(c.falta && c.falta.disponible), hrefFalta: c.falta ? c.falta.href : '',
+      conEvaluacion: !!c.evaluacion && !c.bloqueada, e: c.evaluacion ? evaluacion(c.evaluacion) : null,
+      cuenta: c.bloqueada ? '' : c.listos ? PYP.cuantos(c.listos, 'material', 'materiales') : 'Aún sin material',
+      abierta: c.n === sel, enVivo: !!c.proxima && !c.bloqueada, vivo: c.vivo, conVivo: !!c.vivo, borde: c.n === sel ? '#375B2B' : '#DDD3BF',
       contenidos: c.contenidos, conContenidos: !!c.contenidos,
-      puedeMarcar: cursa && (c.pasada || c.listos > 0), vista: String(p.vista), marcar: () => marcar(c.n, p.vista),
+      puedeMarcar: cursa && !c.bloqueada && (c.pasada || c.listos > 0), vista: String(p.vista), marcar: () => marcar(c.n, p.vista),
       vistaTexto: p.vista ? '✓ Clase vista' : 'Marcar como vista', vistaBg: p.vista ? '#1D3623' : 'transparent', vistaFg: p.vista ? '#F2E9D8' : '#1D3623',
       asistencia: p.presente ? 'Tu docente registró tu asistencia.' : p.ausente ? 'Tu docente registró que no asististe en vivo.' : '',
       alVivo: alAbrir('vivo', c.n),

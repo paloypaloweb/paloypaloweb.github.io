@@ -24,6 +24,24 @@ service cloud.firestore {
     function daElCurso(codigo) {
       return conGoogle() && codigo in misClases();
     }
+    function cursa(codigo) {
+      return conGoogle() && codigo in misCursos();
+    }
+    // Una clase se abre cuando el estudiante envió la evaluación que indica cursos/{codigo}/indice/programa.
+    // Si la clase todavía no figura en ese índice, queda cerrada.
+    function claseAbierta(codigo, clase) {
+      let previa = get(/databases/$(database)/documents/cursos/$(codigo)/indice/programa).data.requiere[clase];
+      return previa == '' || envio(codigo, previa);
+    }
+    function envio(codigo, clase) {
+      return exists(/databases/$(database)/documents/cursos/$(codigo)/evaluaciones/$(clase)/envios/$(request.auth.uid));
+    }
+    function evaluacion(codigo, clase) {
+      return get(/databases/$(database)/documents/cursos/$(codigo)/evaluaciones/$(clase)).data;
+    }
+    function yaAbrio(evaluacion) {
+      return evaluacion.abre == null || request.time >= evaluacion.abre;
+    }
     function texto(v, max) {
       return v is string && v.size() <= max;
     }
@@ -70,6 +88,49 @@ service cloud.firestore {
       allow get: if esAdmin() || daElCurso(codigo) || (conGoogle() && codigo in misCursos());
       allow list, write: if esAdmin();
 
+      // Links, contenidos y materiales de cada clase. Los administradores y el docente del curso no tienen bloqueo.
+      match /clases/{clase} {
+        allow get: if esAdmin() || daElCurso(codigo) || (cursa(codigo) && claseAbierta(codigo, clase));
+        allow list: if esAdmin() || daElCurso(codigo);
+        allow write: if esAdmin();
+      }
+      // Programa del curso: qué evaluaciones hay y cuál exige cada clase
+      match /indice/programa {
+        allow get: if esAdmin() || daElCurso(codigo) || cursa(codigo);
+        allow write: if esAdmin() || daElCurso(codigo);
+      }
+      // Preguntas de la evaluación de cada clase
+      match /evaluaciones/{clase} {
+        allow get: if esAdmin() || daElCurso(codigo)
+          || (cursa(codigo) && claseAbierta(codigo, clase) && yaAbrio(resource.data));
+        allow list, delete: if esAdmin() || daElCurso(codigo);
+        allow create, update: if (esAdmin() || daElCurso(codigo))
+          && request.resource.data.keys().hasOnly(['nombre', 'indicaciones', 'abre', 'cierra', 'preguntas', 'actualizado'])
+          && texto(request.resource.data.nombre, 120) && texto(request.resource.data.indicaciones, 2000)
+          && (request.resource.data.abre == null || request.resource.data.abre is timestamp)
+          && (request.resource.data.cierra == null || request.resource.data.cierra is timestamp)
+          && request.resource.data.preguntas is list
+          && request.resource.data.preguntas.size() > 0 && request.resource.data.preguntas.size() <= 50;
+
+        // Se envía una sola vez y completa; el estudiante no la puede cambiar ni borrar
+        match /envios/{uid} {
+          allow get: if esSuyo(uid) || esAdmin() || daElCurso(codigo);
+          allow list, delete: if esAdmin() || daElCurso(codigo);
+          allow create: if esSuyo(uid) && cursa(codigo) && claseAbierta(codigo, clase)
+            && yaAbrio(evaluacion(codigo, clase))
+            && request.resource.data.keys().hasOnly(['respuestas', 'enviado'])
+            && request.resource.data.enviado == request.time
+            && request.resource.data.respuestas is list
+            && request.resource.data.respuestas.size() == evaluacion(codigo, clase).preguntas.size()
+            && !('' in request.resource.data.respuestas)
+            && request.resource.data.respuestas.join('').size() <= 100000;
+        }
+      }
+      // Respuestas correctas: el estudiante las lee recién después de enviar
+      match /claves/{clase} {
+        allow get: if esAdmin() || daElCurso(codigo) || (cursa(codigo) && envio(codigo, clase));
+        allow list, write: if esAdmin() || daElCurso(codigo);
+      }
       // Lista del curso: solo el nombre de cada estudiante habilitado
       match /alumnos/{uid} {
         allow read: if esAdmin() || daElCurso(codigo);
