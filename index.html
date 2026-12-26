@@ -84,9 +84,26 @@ nav .est{border:1px solid var(--salvia);margin-left:8px}
 .nos{background:var(--medio);color:var(--crema);padding-bottom:0}
 .nos .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:end}
 .nos .in>div{padding-bottom:clamp(56px,7vw,104px)}.nos p{font-size:19px;margin-top:18px;max-width:56ch}
-.nos img{width:auto;max-height:600px;margin:0 auto}
+.nos img{width:auto;height:auto;max-height:600px;margin:0 auto}
 blockquote{margin:36px 0 0;font:700 clamp(24px,2.7vw,34px)/1.22 Montserrat,Arial,sans-serif;text-wrap:balance}
-.equipo{display:flex;flex-wrap:wrap;gap:0 48px;margin-top:10px}.equipo strong{display:block}
+.equipo{list-style:none;margin:0 calc(-1*max(5vw,20px));padding:22px max(5vw,20px,calc(50vw - 600px));background:var(--oscuro);display:flex;justify-content:space-between;gap:12px 24px;white-space:nowrap;font-size:clamp(16px,1.6vw,19px)}.equipo span{color:#C3D2B8;margin-left:10px}
+.perfiles{overflow:clip}
+.flechas{display:flex;gap:10px}.flechas button{width:52px;height:52px;padding:14px;border:0;border-radius:10px;background:var(--oscuro);cursor:pointer}.flechas button:hover{background:var(--medio)}.flechas path{fill:none;stroke:var(--crema);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.carrusel{--w:min(400px,80vw);display:grid;justify-items:center;touch-action:pan-y}
+.ficha{grid-area:1/1;position:relative;width:var(--w);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--papel);transform:translateX(calc(var(--p)*(var(--w)*.94 + 20px))) scale(.88);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.ficha.centro{transform:none;z-index:1}
+.ficha .cara{position:relative;flex:none;background:var(--salvia);aspect-ratio:5/4}.ficha .cara img{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - 22px);object-fit:cover;object-position:50% 100%}.ficha .cara.alta img{object-position:50% 0}
+.ficha .dato{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1;gap:4px}.ficha .rol,.perfil .rol{font-weight:600;color:var(--medio)}.ficha .desc{margin:8px 0 16px;font-size:16px;line-height:1.5;color:var(--suave)}
+.ficha button{all:unset;cursor:pointer;margin-top:auto;font-weight:600;color:var(--medio);text-decoration:underline;text-underline-offset:4px}.ficha button::after{content:"";position:absolute;inset:0;z-index:2}
+.ficha:has(button:focus-visible){outline:3px solid var(--salvia);outline-offset:3px}
+.extra{position:absolute;inset:0;padding:24px;background:var(--oscuro);color:var(--crema);display:flex;flex-direction:column;visibility:hidden;clip-path:inset(100% 0 0);transition:clip-path .35s cubic-bezier(.3,.7,.2,1),visibility 0s .35s}
+.extra h4{margin:16px 0 4px;font:600 16px/1.3 Inter,sans-serif;color:#B4C6A9}.extra ul{list-style:none;margin:0;padding:0}.extra li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid #3B5440;font-size:15px;line-height:1.35}.extra time{flex:none;color:#C3D2B8}
+.extra .mas{margin-top:auto;padding-top:12px;font-size:15px;font-weight:600}
+@media(hover:hover){.ficha:hover .extra{visibility:visible;clip-path:inset(0);transition-delay:0s}}
+.ficha:has(button:focus-visible) .extra{visibility:visible;clip-path:inset(0);transition-delay:0s}
+.perfil{background:var(--papel);color:var(--tinta);width:min(1040px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0 clamp(18px,3vw,36px) clamp(24px,3vw,36px);overflow:auto;overscroll-behavior:contain}
+.perfil .vcab{position:sticky;top:0;z-index:1;background:var(--papel);padding:16px 0;margin:0}.perfil .vcab button{background:var(--oscuro);color:var(--crema)}
+.perfil .doc{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,48px)}.perfil h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:16px}.perfil .cv{margin-top:40px}
 .pagos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:20px;margin-top:40px}
 .pagos div{background:var(--oscuro);color:var(--crema);border-radius:16px;padding:clamp(22px,2.6vw,34px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 20px;align-content:space-between}
 .pagos div+div{background:var(--medio)}.pagos h3{grid-column:1/-1;font:500 17px/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
@@ -130,7 +147,8 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .datos dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cab,.doc,.pagos,.cv,.nos .in,.faq .in,.fin .in{grid-template-columns:minmax(0,1fr)}.fin .fila{justify-content:flex-start}
 .rep{grid-template-columns:repeat(2,minmax(0,1fr))}
-.nos .in>div{padding-bottom:0}.nos img{max-height:460px}.foto{max-width:460px}
+.perfiles .cab{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-bottom:28px}
+.nos .in>div{padding-bottom:0}.nos img{max-height:460px}.foto{max-width:460px}.perfil .doc,.perfil .cv{grid-template-columns:minmax(0,1fr)}.perfil .foto{max-width:340px}
 }
 @media(max-width:560px){
 .rep{grid-template-columns:minmax(0,1fr);gap:22px}.rep a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:start}
@@ -141,11 +159,14 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .min{grid-template-columns:minmax(0,1fr)}
 .min div{min-height:0;flex-direction:row;align-items:center;justify-content:flex-start}.min div:nth-child(2){min-height:150px}.min b{flex:0 0 130px}
 }
+@media(max-width:760px){
+.equipo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;white-space:normal;font-size:15px;line-height:1.3}.equipo span{display:block;margin:4px 0 0}
+}
 @media(max-width:640px){
 .mods,.rec{grid-template-columns:minmax(0,1fr)}
 .btn{width:100%}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ficha,.extra{transition:none}}
 </style>
 </head>
 <body>
@@ -204,7 +225,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 
 <section class="band" id="docente"><div class="in">
   <div class="doc">
-    <div class="foto"><img src="promo/hernan.webp" alt="Retrato de Hernán Ancasi Alaniz"></div>
+    <div class="foto"><img src="promo/hernan.webp" width="584" height="395" alt="Retrato de Hernán Ancasi Alaniz"></div>
     <div><h2>Lic. Hernán Ancasi Alaniz</h2><p class="rol">Preparador físico y docente del curso</p>
     <p>Trabajó en clubes de Argentina, Paraguay y República Dominicana, desde categorías formativas hasta plantel principal. También tuvo un paso por Ecuador, como preparador físico sub-15 de Club Sport Norteamérica. Coordinó el área de preparación física del CARDIF, en la Asociación Paraguaya de Fútbol, y enseña en la formación de directores técnicos y preparadores físicos de ATFA.</p>
     <p>Dicta los cuatro encuentros en vivo y revisa tus cuestionarios.</p></div>
@@ -229,35 +250,18 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <p>Palo &amp; Palo Academy es un espacio de formación en preparación física y educación deportiva, con foco en el fútbol infanto-juvenil.</p>
   <p>Trabajamos con una idea: desarrollar, reeducar y potenciar. Por eso enseñamos a entender qué necesita cada deportista según su edad y su momento de crecimiento, y a llevarlo a la práctica.</p>
   <blockquote>El conocimiento también se entrena.</blockquote>
-  <div class="equipo"><p><strong>Hernán Ancasi Alaniz</strong>CEO</p><p><strong>Juan Contreras</strong>COO</p><p><strong>Sofía Marisol Soruco</strong>CMO</p></div></div>
-  <img src="promo/hernan-campo.webp" alt="Hernán Ancasi Alaniz dando indicaciones en un entrenamiento">
+  </div>
+  <img src="promo/hernan-campo.webp" width="641" height="1100" alt="Hernán Ancasi Alaniz dando indicaciones en un entrenamiento">
+</div>
+<ul class="equipo" id="equipo"></ul></section>
+
+<section class="band perfiles" id="perfiles" aria-labelledby="pt"><div class="in">
+  <div class="cab"><h2 id="pt">Nuestro equipo</h2>
+  <div class="flechas"><button type="button" id="ant" aria-label="Perfil anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="sig" aria-label="Perfil siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div></div>
+  <div class="carrusel" id="carrusel"></div>
 </div></section>
 
-<section class="band claro" id="juan-contreras"><div class="in">
-  <div class="doc">
-    <div class="foto"><img src="promo/juan-contreras.webp?v=4" alt="Retrato de Juan Contreras"></div>
-    <div><h2>Juan Contreras</h2><p class="rol">COO de Palo &amp; Palo y entrenador de fútbol</p>
-    <p>Trabaja en fútbol formativo y profesional, con experiencia en clubes de Ecuador, República Dominicana y Bolivia. Fue director técnico, asistente, entrenador de arqueros y analista de rendimiento.</p>
-    <p>Con Moca FC fue campeón de la CFU Club Shield 2025.</p></div>
-  </div>
-  <div class="cv">
-    <div><h3>Experiencia en campo</h3><ul id="jcampo"></ul></div>
-    <div><h3>Formación</h3><ul id="jformacion"></ul></div>
-  </div>
-</div></section>
-
-<section class="band" id="sofia-soruco"><div class="in">
-  <div class="doc">
-    <div class="foto borde"><img src="promo/sofia-soruco.webp" alt="Retrato de Sofía Marisol Soruco"></div>
-    <div><h2>Sofía Marisol Soruco</h2><p class="rol">CMO de Palo &amp; Palo, diseño y redes sociales</p>
-    <p>Une el conocimiento del mundo deportivo con la creación visual. Hace fotografía y diseña piezas y videos para redes sociales y presentaciones, con Canva, CapCut y Photoshop.</p>
-    <p>Estudia Gestión Deportiva y trabaja en la comunicación de instituciones y profesionales del deporte.</p></div>
-  </div>
-  <div class="cv">
-    <div><h3>Experiencia</h3><ul id="scampo"></ul></div>
-    <div><h3>Formación</h3><ul id="sformacion"></ul></div>
-  </div>
-</div></section>
+<dialog class="perfil" id="perfil" aria-labelledby="pn"><div class="vcab"><p class="rol" id="pr"></p><button type="button" id="px">Cerrar</button></div><div id="pc"></div></dialog>
 
 <section class="band faq" id="preguntas"><div class="in">
   <h2>Preguntas frecuentes</h2>
@@ -355,10 +359,70 @@ const PERFIL = {
     ['Tecnicatura Superior en Trabajo Social', 'IES N.º 7 Populorum Progressio, Jujuy', '2019'],
   ],
 };
+// EQUIPO: tarjetas del carrusel de "Nosotros". "corta" va en la tarjeta y "larga" en la ventana; las listas salen de PERFIL.
+const EQUIPO = [
+  { id: 'hernan-ancasi', nombre: 'Hernán Ancasi Alaniz', cargo: 'CEO', rol: 'CEO, preparador físico y docente', foto: 'promo/hernan.webp',
+    corta: 'Trabajó en clubes de Argentina, Ecuador, Paraguay y República Dominicana, y coordinó la preparación física del CARDIF, en la Asociación Paraguaya de Fútbol.',
+    larga: ['Trabajó en clubes de Argentina, Paraguay y República Dominicana, desde categorías formativas hasta plantel principal. También tuvo un paso por Ecuador, como preparador físico sub-15 de Club Sport Norteamérica.', 'Coordinó el área de preparación física del CARDIF, en la Asociación Paraguaya de Fútbol, y enseña en la formación de directores técnicos y preparadores físicos de ATFA.'],
+    listas: [['Experiencia en campo', 'campo'], ['Formación', 'formacion'], ['Docencia', 'docencia']] },
+  { id: 'juan-contreras', nombre: 'Juan Contreras', cargo: 'COO', rol: 'COO y entrenador de fútbol', foto: 'promo/juan-contreras.webp?v=4',
+    corta: 'Trabaja en fútbol formativo y profesional, con experiencia en clubes de Ecuador, República Dominicana y Bolivia. Campeón de la CFU Club Shield 2025 con Moca FC.',
+    larga: ['Trabaja en fútbol formativo y profesional, con experiencia en clubes de Ecuador, República Dominicana y Bolivia. Fue director técnico, asistente, entrenador de arqueros y analista de rendimiento.', 'Con Moca FC fue campeón de la CFU Club Shield 2025.'],
+    listas: [['Experiencia en campo', 'jcampo'], ['Formación', 'jformacion']] },
+  { id: 'sofia-soruco', nombre: 'Sofía Marisol Soruco', cargo: 'CMO', rol: 'CMO, diseño y redes sociales', foto: 'promo/sofia-soruco.webp', alta: true,
+    corta: 'Une el conocimiento del mundo deportivo con la creación visual. Hace fotografía y diseña piezas y videos para redes sociales y presentaciones.',
+    larga: ['Une el conocimiento del mundo deportivo con la creación visual. Hace fotografía y diseña piezas y videos para redes sociales y presentaciones, con Canva, CapCut y Photoshop.', 'Estudia Gestión Deportiva y trabaja en la comunicación de instituciones y profesionales del deporte.'],
+    listas: [['Experiencia', 'scampo'], ['Formación', 'sformacion']] },
+];
 const $ = id => document.getElementById(id);
 $('mods').innerHTML = MODULOS.map(([t, c, a], i) => `<article><div><p class="sem">Semana ${i + 1}</p><h3>${t}</h3></div><ul>${c.map(x => `<li>${x}</li>`).join('')}</ul><p class="apl"><strong>En la práctica:</strong> ${a}</p></article>`).join('');
 
-for (const k in PERFIL) $(k).innerHTML = PERFIL[k].map(([t, d, a]) => `<li><strong>${t}</strong><time>${a}</time><span>${d}</span></li>`).join('');
+const lista = k => PERFIL[k].map(([t, d, a]) => `<li><strong>${t}</strong><time>${a}</time><span>${d}</span></li>`).join('');
+for (const k of ['campo', 'formacion', 'docencia']) $(k).innerHTML = lista(k);
+
+// Equipo: nombres en la franja verde, carrusel de tarjetas y ventana con el perfil completo.
+$('equipo').innerHTML = EQUIPO.map(e => `<li><strong>${e.nombre}</strong><span>${e.cargo}</span></li>`).join('');
+$('carrusel').innerHTML = EQUIPO.map((e, i) => `<article class="ficha" data-i="${i}"><div class="cara${e.alta ? ' alta' : ''}"><img src="${e.foto}" alt="Retrato de ${e.nombre}" draggable="false"></div>
+  <div class="dato"><h3>${e.nombre}</h3><p class="rol">${e.rol}</p><p class="desc">${e.corta}</p><button type="button" aria-haspopup="dialog" aria-label="Ver el perfil de ${e.nombre}">Ver perfil completo</button></div>
+  <div class="extra" aria-hidden="true"><h3>${e.nombre}</h3>${e.listas.slice(0, 2).map(([t, k], n) => `<h4>${t}</h4><ul>${PERFIL[k].slice(0, n ? 3 : 4).map(([x, , a]) => `<li><span>${x}</span><time>${a}</time></li>`).join('')}</ul>`).join('')}<p class="mas">Haz clic para ver el perfil completo</p></div></article>`).join('');
+const fichas = [...document.querySelectorAll('.ficha')], N = fichas.length, perfil = $('perfil');
+let actual = 0, deslizo = false, x0 = null;
+const centrar = n => {
+  actual = (n + N) % N;
+  fichas.forEach((f, i) => { let q = (i - actual + N) % N; if (q > N / 2) q -= N; f.style.setProperty('--p', q); f.classList.toggle('centro', !q); });
+};
+const abrir = i => {
+  const e = EQUIPO[i], [exp, ...resto] = e.listas, bloque = ([t, k]) => `<h3>${t}</h3><ul>${lista(k)}</ul>`;
+  $('pr').textContent = `${e.cargo} de Palo & Palo`;
+  $('pc').innerHTML = `<div class="doc"><div class="foto${e.alta ? ' borde' : ''}"><img src="${e.foto}" alt="Retrato de ${e.nombre}"></div><div><h2 id="pn">${e.nombre}</h2>${e.larga.map(t => `<p>${t}</p>`).join('')}</div></div><div class="cv"><div>${bloque(exp)}</div><div>${resto.map(bloque).join('')}</div></div>`;
+  perfil.showModal();
+  perfil.scrollTop = 0;
+};
+centrar(0);
+$('ant').addEventListener('click', () => centrar(actual - 1));
+$('sig').addEventListener('click', () => centrar(actual + 1));
+$('carrusel').addEventListener('click', ev => {
+  const f = ev.target.closest('.ficha');
+  if (!f || deslizo) return;
+  centrar(+f.dataset.i);
+  abrir(+f.dataset.i);
+});
+$('carrusel').addEventListener('focusin', ev => { if (ev.target.matches(':focus-visible')) centrar(+ev.target.closest('.ficha').dataset.i); });
+// En celular se pasa de perfil deslizando el dedo.
+$('carrusel').addEventListener('pointerdown', ev => { deslizo = false; x0 = ev.pointerType === 'mouse' ? null : ev.clientX; });
+$('carrusel').addEventListener('pointerup', ev => {
+  if (x0 === null) return;
+  const d = ev.clientX - x0;
+  x0 = null;
+  if (Math.abs(d) > 40) { deslizo = true; centrar(actual + (d < 0 ? 1 : -1)); }
+});
+$('px').addEventListener('click', () => perfil.close());
+perfil.addEventListener('click', ev => { if (ev.target === perfil) perfil.close(); });
+// Los enlaces directos a una persona (#juan-contreras) llevan a su tarjeta.
+const irAPersona = () => { const i = EQUIPO.findIndex(e => '#' + e.id === location.hash); if (i >= 0) { centrar(i); $('perfiles').scrollIntoView(); } };
+addEventListener('hashchange', irAPersona);
+irAPersona();
+addEventListener('load', irAPersona);
 
 $('cbtn').innerHTML = CONTACTO.map(([p, n, v]) => `<a class="btn osc wa" href="https://wa.me/${n}?text=${encodeURIComponent(MENSAJE)}"><span>WhatsApp ${p}</span><small>${v}</small></a>`).join('');
 
