@@ -1,0 +1,41 @@
+name: Entrevistas del canal
+
+# Cada hora busca videos nuevos en el canal de YouTube y los suma a promo/entrevistas.js.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/entrevistas.yml', '.github/scripts/entrevistas.mjs']
+
+permissions:
+  contents: write
+  pages: write
+  actions: write
+
+concurrency: entrevistas
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar videos nuevos
+        run: node .github/scripts/entrevistas.mjs
+      - name: Guardar y publicar
+        run: |
+          if git diff --quiet -- promo/entrevistas.js; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Agrega videos nuevos del canal" -- promo/entrevistas.js
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Los cambios que guarda esta tarea no publican la página por sí solos: hay que pedirlo.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Mantener activa la revisión
+        # GitHub apaga las tareas programadas tras 60 días sin cambios en el repositorio.
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/entrevistas.yml/enable"
