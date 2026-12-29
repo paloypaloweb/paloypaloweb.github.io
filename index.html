@@ -112,7 +112,7 @@ blockquote{margin:36px 0 0;font:700 clamp(24px,2.7vw,34px)/1.22 Montserrat,Arial
 .pagos p{display:flex;align-items:center;gap:16px;font:800 clamp(23px,2.2vw,28px)/1.15 Montserrat,Arial,sans-serif}
 .pagos img{flex:none;width:68px;height:68px;padding:12px;border-radius:14px;background:#fff}.pagos img[src*=western]{background:#000}.pagos img[src*=mercado]{padding:6px}
 .media{background:var(--medio);color:var(--crema)}
-.media .btn.sec:hover{background:var(--oscuro)}
+.media .btn.sec:hover{background:var(--oscuro)}.media .mas{display:flex;margin:36px auto 0;border:0;font-family:inherit;cursor:pointer}.media .mas[hidden]{display:none}
 .media .cab p{font-size:19px;margin-top:18px;color:#E3E7DA;max-width:52ch}
 .rep{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .rep a{display:block;color:inherit;text-decoration:none;height:100%}
@@ -229,6 +229,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <p>Nuestro canal de entrevistas con profesionales del fútbol. Conversamos sobre su recorrido, su trabajo y lo que aprendieron dentro y fuera de la cancha.</p></div>
   <div class="fila" id="canales"></div></div>
   <ul class="rep" id="rep"></ul>
+  <button class="btn sec mas" id="mas" type="button" hidden>Ver más entrevistas</button>
 </div></section>
 
 <dialog id="visor" aria-labelledby="vt"><div class="vcab"><h3 id="vt"></h3><button type="button" id="vx">Cerrar</button></div><div class="vid" id="vid"></div><a id="vy" target="_blank" rel="noopener">Abrir en YouTube</a></dialog>
@@ -292,6 +293,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 
 <footer><div class="in"><img src="promo/logo-claro.png" alt="Palo &amp; Palo" width="91" height="72"><p>Formación, preparación física y educación deportiva</p><a href="https://paloypaloweb.github.io/palo-y-palo-web/">Entrar a mis clases</a></div></footer>
 
+<script src="promo/entrevistas.js"></script>
 <script>
 {
 // CONTACTO: números de WhatsApp, [país, número solo con dígitos y código de país, número como se muestra].
@@ -304,19 +306,9 @@ const MENSAJE = 'Hola, quiero información sobre el curso Fundamentos de la prep
 // FIESTAS: gorro navideño en el balón y mensaje en el arco. Se quitan solos después de esta fecha (año, mes, día); con una fecha pasada vuelve la portada normal.
 const FIESTAS_HASTA = [2027, 1, 6];
 
-// PALO & PALO MEDIA: canales y entrevistas, de la más nueva a la más antigua.
+// PALO & PALO MEDIA: canales.
 const CANALES = [['Instagram', 'https://www.instagram.com/palo.y.palo_media/'], ['YouTube', 'https://www.youtube.com/@palo_y_palo']];
-// Para sumar una entrevista: [número, invitado, tema, duración, código del video de YouTube]
-const ENTREVISTAS = [
-  [8, 'Guillermo Panaro', 'Su historia en el fútbol y el día a día con los chicos de su academia.', '38:06', 'DqfVcv3iDHA'],
-  [7, 'Jorge Alfonso', 'Entrenador argentino con más de dos décadas en el fútbol profesional.', '55:31', 'foHFrrh1cYU'],
-  [6, 'Santiago Ramirez', 'Juega en divisiones formativas en Paraguay, trabaja y empieza a estudiar.', '9:31', 'Adsima7WF_M'],
-  [5, 'Yohani Velasquez', 'Entrenador colombiano: de buscar ser jugador a entrenar arqueros.', '21:49', 'azQXYerJWZI'],
-  [4, 'Rodrigo Caceres', 'Preparador físico con experiencia en el fútbol paraguayo.', '17:08', 'eM6YjyLjJkI'],
-  [3, 'Dairin Gonzalez', 'Del Chocó a Europa, y su nueva etapa como entrenador en República Dominicana.', '56:54', '6CZg0Gle5OA'],
-  [2, 'Lihue Prichoda', 'Exfutbolista profesional que da sus primeros pasos como entrenador.', '19:45', 'iiEXZ3xyjbI'],
-  [1, 'Mauricio Padilla', 'Su crecimiento en Altos Hornos Zapla y el acompañamiento a cada jugador.', '18:04', '4k88BZbN7_k'],
-];
+// Las entrevistas están en promo/entrevistas.js, que se actualiza sola con los videos nuevos del canal.
 
 // MÓDULOS del curso.
 const MODULOS = [
@@ -447,7 +439,24 @@ addEventListener('load', irAPersona);
 $('cbtn').innerHTML = CONTACTO.map(([p, n, v]) => `<a class="btn osc wa" href="https://wa.me/${n}?text=${encodeURIComponent(MENSAJE)}"><span>WhatsApp ${p}</span><small>${v}</small></a>`).join('');
 
 $('canales').innerHTML = CANALES.map(([n, u], i) => `<a class="btn${i ? ' sec' : ''}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
-$('rep').innerHTML = ENTREVISTAS.map(([n, q, d, t, v], i) => `<li id="entrevista-${n}"><a href="https://www.youtube.com/watch?v=${v}" data-i="${i}"><span class="tapa"><img src="https://i.ytimg.com/vi/${v}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#F2E9D8"/><path d="M15.5 12L28 20L15.5 28Z" fill="#1D3623"/></svg><span class="dur">${t}</span></span><span class="txt"><small>Entrevista ${n}</small><strong>${q}</strong><span>${d}</span></span></a></li>`).join('');
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rotulo = n => n ? `Entrevista ${n}` : 'Video';
+const VISIBLES = 8; // las demás aparecen con "Ver más entrevistas"
+$('rep').innerHTML = ENTREVISTAS.map(([n, q, d, t, v], i) => `<li id="entrevista-${n || v}"${i < VISIBLES ? '' : ' hidden'}><a href="https://www.youtube.com/watch?v=${v}" data-i="${i}"><span class="tapa"><img src="https://i.ytimg.com/vi/${v}/maxresdefault.jpg" alt="" loading="lazy" width="1280" height="720"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#F2E9D8"/><path d="M15.5 12L28 20L15.5 28Z" fill="#1D3623"/></svg>${t ? `<span class="dur">${esc(t)}</span>` : ''}</span><span class="txt"><small>${rotulo(n)}</small><strong>${esc(q)}</strong><span>${esc(d)}</span></span></a></li>`).join('');
+// Si un video no tiene portada grande, YouTube devuelve una imagen gris de 120 px: se usa la mediana.
+$('rep').querySelectorAll('img').forEach(im => {
+  const cambiar = () => { if (im.naturalWidth <= 120 && im.src.includes('maxres')) im.src = im.src.replace('maxresdefault', 'hqdefault'); };
+  im.addEventListener('load', cambiar);
+  im.addEventListener('error', cambiar);
+});
+const mas = $('mas');
+const verTodas = () => { $('rep').querySelectorAll('[hidden]').forEach(li => { li.hidden = false; }); mas.hidden = true; };
+mas.hidden = ENTREVISTAS.length <= VISIBLES;
+mas.addEventListener('click', () => { const li = $('rep').querySelector('[hidden]'); verTodas(); li.firstChild.focus({ preventScroll: true }); });
+// Los enlaces directos (#entrevista-1) también muestran las que están ocultas.
+const irAEntrevista = () => { const li = location.hash.startsWith('#entrevista-') && $(location.hash.slice(1)); if (li) { if (li.hidden) verTodas(); li.scrollIntoView(); } };
+addEventListener('hashchange', irAEntrevista);
+addEventListener('load', irAEntrevista);
 // La entrevista se abre en la misma página; con Ctrl/Cmd o sin <dialog>, va a YouTube.
 const visor = $('visor');
 $('rep').addEventListener('click', e => {
@@ -455,9 +464,9 @@ $('rep').addEventListener('click', e => {
   if (!a || !visor.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   const [n, q, , , v] = ENTREVISTAS[a.dataset.i];
-  $('vt').textContent = `Entrevista ${n}: ${q}`;
+  $('vt').textContent = `${rotulo(n)}: ${q}`;
   $('vy').href = a.href;
-  $('vid').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0" title="Entrevista a ${q}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('vid').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0" title="${esc(q)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   visor.showModal();
 });
 visor.addEventListener('close', () => { $('vid').innerHTML = ''; });
