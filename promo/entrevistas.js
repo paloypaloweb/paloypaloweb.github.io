@@ -3,6 +3,7 @@
 // Los textos se pueden corregir a mano: lo que ya está en la lista no se vuelve a escribir.
 // Cada línea: número (o null), invitado o título, tema, duración, código del video de YouTube.
 const ENTREVISTAS = [
+  [10, "Marcelo Gimenez", "Marcelo Gimenez es un periodista apasionado por el deporte.", "31:19", "3yjnqz8GWNc"],
   [9, "Nicolas Guzman", "Exfutbolista profesional: de una prueba en Tucumán a jugar la Copa Argentina.", "21:59", "xBAhhhFg8DI"],
   [8, "Guillermo Panaro", "Su historia en el fútbol y el día a día con los chicos de su academia.", "38:06", "DqfVcv3iDHA"],
   [7, "Jorge Alfonso", "Entrenador argentino con más de dos décadas en el fútbol profesional.", "55:31", "foHFrrh1cYU"],
