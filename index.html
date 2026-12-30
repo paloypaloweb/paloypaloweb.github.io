@@ -52,16 +52,14 @@ nav .est{border:1px solid var(--salvia);margin-left:8px}
 .hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .pancarta{position:absolute;background:var(--crema);color:var(--oscuro);border-radius:.4em;padding:.85em .9em 1.05em;text-align:center;box-shadow:inset 0 -.32em #B3261E}.pancarta strong{display:block;font:800 1.32em/1.15 Montserrat,Arial,sans-serif;letter-spacing:-.02em;text-wrap:balance}.pancarta span{display:block;margin-top:.55em;font-weight:500;line-height:1.35;text-wrap:balance}
 .pancarta small{display:block;margin-top:.5em;font-size:1em;font-weight:600;line-height:1.3;color:#B3261E}
-.hero .in{position:relative;min-height:540px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px;padding-block:44px 76px}
+.hero .in{position:relative;min-height:680px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:22px;padding-block:44px 164px}
 .hero h1{font-size:clamp(36px,4.9vw,62px);max-width:11.5em;width:min(100%,560px)}
 .hero p{font-size:19px;max-width:440px;color:#E3DCC9}
 
-.objetivos{position:relative;max-width:1200px;margin:0 auto 32px;padding:20px 24px 22px;border-radius:12px;background:var(--crema);color:var(--oscuro)}
-.objetivos h2{font-size:20px;letter-spacing:0;margin:0 0 12px}
-.objetivos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 22px}
-.objetivos li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:17px;line-height:1.35}
-.objetivos b{flex:none;font:800 30px/.95 Montserrat,Arial,sans-serif;color:var(--medio);min-width:.7em}
-.objetivos .prox{display:block;margin:-6px 0;padding:8px 14px 10px;border-radius:8px;background:var(--oscuro);color:var(--crema)}.objetivos small{display:block;font-size:14px;font-weight:500;color:#CFDBC6}
+.objetivos{list-style:none;margin:0;padding:0;display:grid;gap:9px;max-width:min(100%,560px)}
+.objetivos li{display:flex;gap:12px;align-items:baseline;font:700 clamp(19px,1.75vw,24px)/1.25 Montserrat,Arial,sans-serif;letter-spacing:-.01em}
+.objetivos b{flex:none;width:.8em;font-weight:800;color:#A9C499}
+.objetivos .prox{flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:3px}.objetivos small{font:600 14px/1 Inter,Arial,sans-serif;letter-spacing:0;padding:6px 10px;border-radius:6px;background:var(--crema);color:var(--oscuro)}
 .datos{background:var(--medio);color:var(--crema);padding:26px max(5vw,20px)}
 .datos dl{margin:auto;max-width:1200px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .datos div{display:flex;flex-direction:column}
@@ -149,11 +147,10 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .tabs{order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:0 12px}.tabs a:first-child{margin-left:-12px}
 }
-@media(min-width:861px) and (max-width:1080px){.objetivos ol{grid-template-columns:repeat(6,minmax(0,1fr))}.objetivos li{grid-column:span 2}.objetivos .prox{grid-column:span 4;margin:0}}
+@media(min-width:861px) and (max-width:1180px){.objetivos{max-width:44vw}}
 @media(max-width:1180px){.rep{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){
-.hero .in{justify-content:flex-start;min-height:0;padding:44px 0 calc(min(88vw,470px) - 26px)}
-.objetivos{margin-bottom:24px;padding:20px 18px}.objetivos ol{grid-template-columns:repeat(2,minmax(0,1fr))}.objetivos .prox{grid-column:1/-1;margin:4px 0 0}
+.hero .in{justify-content:flex-start;min-height:0;padding:44px 0 min(88vw,470px)}
 .datos dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cab,.doc,.pagos,.cv,.nos .in,.faq .in,.fin .in{grid-template-columns:minmax(0,1fr)}.fin .fila{justify-content:flex-start}
 .rep{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -168,7 +165,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .perfiles .in{--g:20px;--w:calc(100cqw - 2*var(--g));--c:0}
 }
 @media(max-width:560px){
-.objetivos ol{grid-template-columns:minmax(0,1fr)}.objetivos li{align-items:center}
+.objetivos li{font-size:17px;gap:9px}
 .rep{grid-template-columns:minmax(0,1fr);gap:22px}.rep a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:start}
 .rep small{margin-top:0}.rep strong{font-size:17px}.rep .txt>span{font-size:15px}.rep .tapa svg{width:32px;height:32px;right:7px;top:7px}.rep .dur{right:7px;bottom:7px;font-size:13px}
 .media .fila .btn{flex:1 1 0;padding:0 14px}dialog{padding:14px}
@@ -198,19 +195,16 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <svg id="arco" aria-hidden="true"></svg>
   <div class="pancarta" id="pancarta" hidden><strong></strong><span>Te deseamos felices fiestas y un próspero año nuevo.</span><small>Jeremías 29:11</small></div>
   <div class="in">
-    <h1>Aprende preparación física para el fútbol, en vivo y online</h1>
-    <p>Clases individuales con un preparador físico. En cuatro semanas construyes la base para entender cómo se entrena a chicos y jóvenes.</p>
-    <div class="fila"><a class="btn" href="#contacto">Quiero inscribirme</a><a class="btn sec" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Registrarme</a><a class="btn sec" href="#curso">Ver el programa</a></div>
-  </div>
-  <div class="objetivos" id="objetivos">
-    <h2>Nuestros objetivos</h2>
-    <ol>
+    <h1>Aprende</h1>
+    <ol class="objetivos" id="objetivos">
       <li><b>1</b>Preparación física para el fútbol</li>
       <li><b>2</b>Asesoramiento en el fútbol juvenil</li>
       <li><b>3</b>Planificación y organización</li>
       <li><b>4</b>GPS aplicado al fútbol juvenil</li>
       <li class="prox"><small>Próximamente</small>IA aplicada al deporte</li>
     </ol>
+    <p>Clases individuales, en vivo y online, con un preparador físico. En cuatro semanas construyes la base para entender cómo se entrena a chicos y jóvenes.</p>
+    <div class="fila"><a class="btn" href="#contacto">Quiero inscribirme</a><a class="btn sec" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Registrarme</a><a class="btn sec" href="#curso">Ver el programa</a></div>
   </div>
 </section>
 
@@ -501,7 +495,7 @@ const GORRO = '<path d="M-.86-.52C-.74-1.22-.28-1.66.26-1.62C.86-1.58 1.22-1.2 1
 const dibujar = () => {
   const W = svg.clientWidth, H = svg.clientHeight, m = W <= 860;
   const gw = m ? W * .98 : Math.min(W * .56, 860), gh = gw * .5;
-  const x = m ? W * .13 : W * .54, suelo = $('objetivos').offsetTop - 36, y = suelo - gh, p = gw * .02;
+  const x = m ? W * .13 : W * .54, suelo = m ? H - 62 : H - 128, y = suelo - gh, p = gw * .02;
   const dx = gw * .09, dy = gh * .16; // profundidad de la red
   let red = '';
   for (let i = 0; i <= 22; i++) { const a = x + gw * i / 22, b = x + dx + (gw - 2 * dx) * i / 22; red += `M${a} ${y}L${b} ${y + dy}L${b} ${suelo - dy * .7}`; }
