@@ -56,10 +56,11 @@ nav .est{border:1px solid var(--salvia);margin-left:8px}
 .hero h1{font-size:clamp(36px,4.9vw,62px);max-width:11.5em;width:min(100%,560px)}
 .hero p{font-size:19px;max-width:440px;color:#E3DCC9}
 
-.objetivos{list-style:none;margin:0;padding:0;display:grid;gap:9px;max-width:min(100%,560px)}
-.objetivos li{display:flex;gap:12px;align-items:baseline;font:700 clamp(19px,1.75vw,24px)/1.25 Montserrat,Arial,sans-serif;letter-spacing:-.01em}
-.objetivos b{flex:none;width:.8em;font-weight:800;color:#A9C499}
-.objetivos .prox{flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:3px}.objetivos small{font:600 14px/1 Inter,Arial,sans-serif;letter-spacing:0;padding:6px 10px;border-radius:6px;background:var(--crema);color:var(--oscuro)}
+.objetivos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,540px)}
+.objetivos>*{display:flex;align-items:center;min-height:60px;padding:9px 16px;border-radius:10px;font:700 16.5px/1.25 Montserrat,Arial,sans-serif;text-decoration:none}
+.objetivos a{text-wrap:balance;background:#BFD3B2;color:var(--oscuro)}.objetivos a:hover{background:var(--crema)}
+.objetivos .prox{grid-column:1/-1;min-height:52px;flex-wrap:wrap;gap:4px 12px;border:1.5px dashed var(--salvia);color:var(--crema)}.objetivos small{font:600 14px/1 Inter,Arial,sans-serif;padding:6px 10px;border-radius:6px;background:var(--crema);color:var(--oscuro)}
+#tema{font-weight:700}#tema:empty{display:none}
 .datos{background:var(--medio);color:var(--crema);padding:26px max(5vw,20px)}
 .datos dl{margin:auto;max-width:1200px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .datos div{display:flex;flex-direction:column}
@@ -147,7 +148,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .tabs{order:3;flex:0 0 100%;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:0 12px}.tabs a:first-child{margin-left:-12px}
 }
-@media(min-width:861px) and (max-width:1180px){.objetivos{max-width:44vw}}
+@media(min-width:861px) and (max-width:1180px){.objetivos{max-width:44vw}.objetivos>*{font-size:15px;padding-inline:13px}}
 @media(max-width:1180px){.rep{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){
 .hero .in{justify-content:flex-start;min-height:0;padding:44px 0 min(88vw,470px)}
@@ -165,7 +166,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 .perfiles .in{--g:20px;--w:calc(100cqw - 2*var(--g));--c:0}
 }
 @media(max-width:560px){
-.objetivos li{font-size:17px;gap:9px}
+.objetivos>*{font-size:15px;padding:9px 12px}
 .rep{grid-template-columns:minmax(0,1fr);gap:22px}.rep a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:start}
 .rep small{margin-top:0}.rep strong{font-size:17px}.rep .txt>span{font-size:15px}.rep .tapa svg{width:32px;height:32px;right:7px;top:7px}.rep .dur{right:7px;bottom:7px;font-size:13px}
 .media .fila .btn{flex:1 1 0;padding:0 14px}dialog{padding:14px}
@@ -196,13 +197,13 @@ header .in{flex-wrap:wrap}nav{display:contents}
   <div class="pancarta" id="pancarta" hidden><strong></strong><span>Te deseamos felices fiestas y un próspero año nuevo.</span><small>Jeremías 29:11</small></div>
   <div class="in">
     <h1>Aprende</h1>
-    <ol class="objetivos" id="objetivos">
-      <li><b>1</b>Preparación física para el fútbol</li>
-      <li><b>2</b>Asesoramiento en el fútbol juvenil</li>
-      <li><b>3</b>Planificación y organización</li>
-      <li><b>4</b>GPS aplicado al fútbol juvenil</li>
-      <li class="prox"><small>Próximamente</small>IA aplicada al deporte</li>
-    </ol>
+    <div class="objetivos" id="objetivos">
+      <a href="#curso">Preparación física para el fútbol</a>
+      <a href="#contacto" data-tema="asesoramiento en el fútbol juvenil">Asesoramiento en el fútbol juvenil</a>
+      <a href="#contacto" data-tema="planificación y organización">Planificación y organización</a>
+      <a href="#contacto" data-tema="GPS aplicado al fútbol juvenil">GPS aplicado al fútbol juvenil</a>
+      <div class="prox"><small>Próximamente</small>IA aplicada al deporte</div>
+    </div>
     <p>Clases individuales, en vivo y online, con un preparador físico. En cuatro semanas construyes la base para entender cómo se entrena a chicos y jóvenes.</p>
     <div class="fila"><a class="btn" href="#contacto">Quiero inscribirme</a><a class="btn sec" href="https://paloypaloweb.github.io/palo-y-palo-web/ingresar.html">Registrarme</a><a class="btn sec" href="#curso">Ver el programa</a></div>
   </div>
@@ -299,7 +300,7 @@ header .in{flex-wrap:wrap}nav{display:contents}
 </div></section>
 
 <section class="band fin" id="contacto"><div class="in">
-  <div><h2>Empieza tu formación</h2><p>Escríbenos por WhatsApp al número que te quede más cómodo. Te contamos los horarios disponibles, el valor y cómo reservar tu lugar.</p></div>
+  <div><h2>Empieza tu formación</h2><p>Escríbenos por WhatsApp al número que te quede más cómodo. Te contamos los horarios disponibles, el valor y cómo reservar tu lugar.</p><p id="tema" role="status"></p></div>
   <div class="fila" id="cbtn"></div>
 </div></section>
 </main>
@@ -449,7 +450,14 @@ addEventListener('hashchange', irAPersona);
 irAPersona();
 addEventListener('load', irAPersona);
 
-$('cbtn').innerHTML = CONTACTO.map(([p, n, v]) => `<a class="btn osc wa" href="https://wa.me/${n}?text=${encodeURIComponent(MENSAJE)}"><span>WhatsApp ${p}</span><small>${v}</small></a>`).join('');
+const contacto = mensaje => { $('cbtn').innerHTML = CONTACTO.map(([p, n, v]) => `<a class="btn osc wa" href="https://wa.me/${n}?text=${encodeURIComponent(mensaje)}"><span>WhatsApp ${p}</span><small>${v}</small></a>`).join(''); };
+contacto(MENSAJE);
+// Los botones de la portada llevan a Contacto con el tema ya escrito en el mensaje de WhatsApp.
+document.querySelectorAll('a[href="#contacto"]').forEach(a => a.addEventListener('click', () => {
+  const t = a.dataset.tema;
+  contacto(t ? `Hola, quiero información sobre ${t}.` : MENSAJE);
+  $('tema').textContent = t ? `Tu consulta: ${t}.` : '';
+}));
 
 $('canales').innerHTML = CANALES.map(([n, u], i) => `<a class="btn${i ? ' sec' : ''}" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
